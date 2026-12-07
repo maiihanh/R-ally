@@ -1,0 +1,17 @@
+# Windows
+Thumbs.db
+desktop.ini
+
+# Office temp/lock files
+~$*
+
+# Claude local settings
+.claude/settings.local.json
+
+# Word / PDF documents (keep local only)
+*.docx
+*.pdf
+
+# Env / secrets
+.env
+.env.*

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thanh lý vợt – ReRally</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0F2A44;--navy-2:#16395C;--lime:#C8F31D;--orange:#FF7A1A;--orange-p:#F26A0A;--orange-700:#C2410C;--orange-100:#FFF1E6;
+  --bg:#F2F4F7;--white:#fff;--ink:#0F2A44;--muted:#5B6B7D;--icon:#8494A7;--line:#E3E8EE;--strong:#CFD8E2;
+  --ok:#13753A;--ok-bg:#DDF7E6;--sale:#E5372B;--sale-bg:#FDE4E1;
+  --h:'Be Vietnam Pro',system-ui,sans-serif;--b:'Inter',system-ui,sans-serif;
+  --r:14px;--sh:0 1px 2px rgba(15,42,68,.06),0 4px 14px rgba(15,42,68,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--b);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.h{font-family:var(--h)}
+
+/* ---------- Header ---------- */
+.topbar{background:var(--navy);color:#C9D6E3;font-size:12.5px}
+.topbar .wrap{display:flex;gap:18px;align-items:center;height:34px}
+.topbar b{color:var(--lime);font-weight:600}
+.topbar .sp{flex:1}
+header.main{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+header.main .wrap{display:flex;align-items:center;gap:20px;height:68px}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--h);font-weight:800;font-size:22px;letter-spacing:-.02em}
+.logo img{width:34px;height:34px;display:block}
+.logo span{color:var(--orange)}
+.search{flex:1;max-width:520px;display:flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 6px 0 16px;height:42px}
+.search input{flex:1;border:0;background:none;font:inherit;outline:none;color:var(--ink)}
+.search button{border:0;background:var(--navy);color:#fff;border-radius:999px;height:32px;padding:0 16px;font-weight:600;font-size:13px}
+nav.cats{display:flex;gap:4px;margin-left:auto}
+/* Tài khoản */
+.acct{position:relative}
+.acct .login-btn{height:42px;border-radius:12px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;font-size:14px;padding:0 14px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.acct .me{height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 10px 0 5px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--lime);color:var(--navy);display:grid;place-items:center;font:800 12px var(--h);flex:none}
+.av.admin{background:var(--navy);color:var(--lime)}
+.role{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;background:#E4EEF8;color:var(--navy);text-transform:uppercase;letter-spacing:.04em}
+.role.admin{background:var(--navy);color:var(--lime)}
+.dd{position:absolute;right:0;top:50px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(15,42,68,.16);width:250px;padding:8px;display:none;z-index:40}
+.dd.open{display:block}
+.dd .hd{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.dd .hd b{display:block}
+.dd .hd small{color:var(--muted)}
+.dd a,.dd button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 10px;border-radius:9px;border:0;background:none;font-size:14px}
+.dd a:hover,.dd button:hover{background:var(--bg)}
+.dd .admin-link{background:var(--navy);color:#fff;font-weight:600;margin-bottom:4px}
+.dd .admin-link:hover{background:var(--navy-2)}
+.soldout{position:absolute;inset:0;background:rgba(15,42,68,.55);color:#fff;display:grid;place-items:center;font:800 20px var(--h);letter-spacing:.1em}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* Lưu vợt */
+.brand{display:flex;align-items:center}
+.fav{margin-left:auto;border:0;background:none;font-size:18px;line-height:1;color:var(--icon);padding:0 2px}
+.fav.on,.favbig.on{color:var(--sale)}
+.favbig{flex:0 0 52px!important;font-size:20px}
+/* Ngăn kéo */
+.drawer-bg{position:fixed;inset:0;background:rgba(15,42,68,.45);z-index:45;display:none}
+.drawer-bg.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:#fff;z-index:46;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh b{font-family:var(--h);font-size:18px}
+.dtabs{display:flex;gap:6px;padding:10px 18px 0;flex-wrap:wrap}
+.dtabs:empty{display:none}
+.db{flex:1;overflow:auto;padding:12px 18px}
+.df{border-top:1px solid var(--line);padding:14px 18px}
+.df:empty{display:none}
+.di{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.di:last-child{border-bottom:0}
+.di .im{width:64px;height:64px;border-radius:10px;overflow:hidden;flex:none;background:#EEF2F6;position:relative}
+.di .im img,.di .im svg{width:100%;height:100%;object-fit:cover;display:block}
+.di .gr{flex:1;min-width:0}
+.di .t{font-weight:600;font-size:14px;line-height:1.35}
+.di .s{font-size:12.5px;color:var(--muted);margin-top:3px}
+.di .p{font-family:var(--h);color:var(--sale);font-weight:700;margin-top:3px}
+.di .p s{font:500 12px var(--b);color:var(--icon);margin-left:6px}
+.di .ac{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.lnkbtn{border:0;background:none;color:var(--orange-700);font-weight:600;font-size:13px;padding:0}
+.sbtn{height:32px;border-radius:9px;border:1px solid var(--strong);background:#fff;font-size:12.5px;font-weight:600;padding:0 10px}
+.sbtn.n{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sbtn.x{color:#B42318;border-color:#E5372B}
+.emp{text-align:center;color:var(--muted);padding:40px 10px}
+.emp b{display:block;color:var(--ink);font-family:var(--h);font-size:16px;margin-bottom:6px}
+.chipst{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:11px;font-size:11.5px;font-weight:600}
+.chipst::before{content:"";width:7px;height:7px;border-radius:50%}
+.chipst.hold{background:#FFF3C4;color:#8A5D00}.chipst.hold::before{background:#F2B705}
+.chipst.ok{background:var(--ok-bg);color:var(--ok)}.chipst.ok::before{background:#22A355}
+.chipst.lock{background:var(--sale-bg);color:#B42318}.chipst.lock::before{background:var(--sale)}
+.chipst.navy{background:#E4EEF8;color:var(--navy)}.chipst.navy::before{background:var(--navy)}
+.chipst.gray{background:#EEF2F6;color:var(--muted)}.chipst.gray::before{background:var(--icon)}
+.sumrow{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
+.sumrow.tot{font:700 17px var(--h);border-top:1px dashed var(--strong);margin-top:6px;padding-top:9px}
+/* Thanh toán, đăng bán */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.fld select{width:100%;height:46px;border-radius:12px;border:1.5px solid #DCE3EA;padding:0 12px;font:inherit;background:#fff}
+.opt{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:10px 12px;border:1.5px solid #DCE3EA;border-radius:12px;margin-bottom:8px;cursor:pointer;line-height:1.4}
+.opt input{accent-color:var(--orange);margin-top:2px}
+.co-items{background:var(--bg);border-radius:12px;padding:4px 12px;margin-bottom:12px}
+.co-sum{background:var(--orange-100);border-radius:12px;padding:10px 14px;margin:4px 0 14px}
+.okring{width:70px;height:70px;border-radius:50%;background:var(--ok-bg);color:var(--ok);font-size:34px;font-weight:800;display:grid;place-items:center;margin:0 auto 10px}
+@media (max-width:560px){ .g2{grid-template-columns:1fr} }
+/* Form đăng nhập */
+.lbox{background:#fff;border-radius:20px;width:100%;max-width:420px;padding:26px;position:relative}
+.lbox h2{font-family:var(--h);margin:0 0 4px;font-size:22px}
+.lbox .why{font-size:13.5px;color:var(--muted);margin:0 0 14px}
+.ltabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:16px}
+.ltabs button{flex:1;height:36px;border:0;border-radius:9px;background:none;font-weight:600;color:var(--muted)}
+.ltabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(15,42,68,.12)}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.fld input{width:100%;height:46px;border-radius:12px;border:1.5px solid #DCE3EA;padding:0 14px;font:inherit;outline:none}
+.fld input:focus{border-color:var(--navy)}
+.lerr{background:var(--sale-bg);color:#7A1A12;font-size:13px;border-radius:10px;padding:9px 12px;margin-bottom:12px;display:none}
+.lerr.show{display:block}
+.demo{margin-top:16px;border-top:1px dashed var(--strong);padding-top:14px}
+.demo p{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.demo .row2{display:flex;gap:8px}
+.demo button{flex:1;height:40px;border-radius:10px;border:1px solid var(--strong);background:#fff;font-weight:600;font-size:13px}
+.demo button.a{background:var(--navy);color:#fff;border-color:var(--navy)}
+nav.cats a{padding:8px 12px;border-radius:10px;font-weight:600;font-size:14px;color:var(--muted)}
+nav.cats a.on{background:var(--orange-100);color:var(--orange-700)}
+.cartbtn{position:relative;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
+.cartbtn em{position:absolute;top:-6px;right:-6px;background:var(--orange);color:#fff;font-style:normal;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
+
+/* ---------- Hero ---------- */
+.crumb{font-size:13px;color:var(--muted);padding:16px 0 10px}
+.crumb a:hover{color:var(--orange-700)}
+.hero{position:relative;overflow:hidden;border-radius:20px;background:linear-gradient(115deg,var(--navy) 0%,var(--navy-2) 55%,#1E4B78 100%);color:#fff;padding:30px 34px;display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(200,243,29,.25),transparent 65%)}
+.hero .tag{display:inline-flex;gap:6px;align-items:center;background:var(--lime);color:var(--navy);font-weight:700;font-size:12px;padding:5px 11px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.hero h1{font-family:var(--h);font-size:38px;line-height:1.1;margin:12px 0 8px;letter-spacing:-.02em}
+.hero h1 span{color:var(--lime)}
+.hero p{margin:0;color:#C9D6E3;max-width:520px;line-height:1.55}
+.hero .perks{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;font-size:13px;color:#E4EEF8}
+.hero .perks div{display:flex;gap:6px;align-items:center}
+.hero .perks svg{color:var(--lime)}
+.countdown{position:relative;z-index:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px 20px;justify-self:end;width:100%;max-width:360px}
+.countdown .lb{font-size:13px;color:#C9D6E3;margin-bottom:10px}
+.countdown .t{display:flex;gap:8px}
+.countdown .t div{flex:1;background:#fff;color:var(--navy);border-radius:12px;text-align:center;padding:10px 0 7px}
+.countdown .t b{display:block;font-family:var(--h);font-size:26px;line-height:1}
+.countdown .t small{font-size:11px;color:var(--muted)}
+.countdown .stat{display:flex;justify-content:space-between;margin-top:14px;font-size:13px;color:#C9D6E3}
+.countdown .stat b{color:#fff;font-family:var(--h);font-size:18px;display:block}
+
+/* ---------- Layout ---------- */
+.layout{display:grid;grid-template-columns:260px 1fr;gap:22px;margin:22px auto 60px}
+aside.filters{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:6px 18px 18px;align-self:start;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto}
+.fg{border-bottom:1px solid var(--line);padding:14px 0}
+.fg:last-child{border-bottom:0}
+.fg h4{margin:0 0 10px;font-family:var(--h);font-size:14px;display:flex;justify-content:space-between}
+.fg label{display:flex;align-items:center;gap:9px;font-size:14px;padding:5px 0;cursor:pointer;color:#22384F}
+.fg label small{margin-left:auto;color:var(--icon);font-size:12px}
+.fg input{accent-color:var(--orange);width:16px;height:16px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--strong);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.fhead{display:flex;justify-content:space-between;align-items:center;padding:12px 0 4px}
+.fhead b{font-family:var(--h)}
+.fhead button{border:0;background:none;color:var(--orange-700);font-weight:600;font-size:13px}
+
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .count{font-size:14px;color:var(--muted)}
+.toolbar .count b{color:var(--ink)}
+.toolbar .sp{flex:1}
+.sorts{display:flex;gap:6px;flex-wrap:wrap}
+.sorts button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;color:var(--muted)}
+.sorts button.on{border-color:var(--orange);color:var(--orange-700);background:var(--orange-100)}
+.active-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.active-tags span{background:#fff;border:1px solid var(--strong);border-radius:999px;padding:4px 6px 4px 11px;font-size:12.5px;display:flex;gap:6px;align-items:center}
+.active-tags button{border:0;background:var(--bg);width:18px;height:18px;border-radius:50%;font-size:12px;line-height:1;padding:0}
+.mfilter{display:none}
+
+/* ---------- Product card ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s;cursor:pointer}
+.card:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.pimg{position:relative;aspect-ratio:1/1;background:#EEF2F6;overflow:hidden}
+.pimg img,.pimg svg.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .25s,transform .4s}
+.pimg img.alt{opacity:0}
+.card:hover .pimg img.alt{opacity:1}
+.card:hover .pimg img.main{transform:scale(1.04)}
+.disc{position:absolute;top:10px;left:10px;background:var(--sale);color:#fff;font-weight:800;font-family:var(--h);font-size:14px;padding:5px 9px;border-radius:9px;box-shadow:0 2px 6px rgba(229,55,43,.35)}
+.cond{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.94);color:var(--navy);font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:8px}
+.cond.new{background:var(--lime)}
+.realtag{position:absolute;left:10px;bottom:10px;background:rgba(15,42,68,.82);color:#fff;font-size:11px;font-weight:600;padding:4px 8px;border-radius:8px;display:flex;gap:5px;align-items:center}
+.realtag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime)}
+.nphoto{position:absolute;right:10px;bottom:10px;background:rgba(15,42,68,.82);color:#fff;font-size:11px;font-weight:600;padding:4px 7px;border-radius:8px}
+.info{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.brand{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--icon)}
+.nm{font-weight:600;font-size:14.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:39px}
+.specs{font-size:12px;color:var(--muted)}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:2px}
+.price b{font-family:var(--h);font-size:19px;color:var(--sale)}
+.price s{font-size:13px;color:var(--icon)}
+.save{align-self:flex-start;background:var(--ok-bg);color:var(--ok);font-size:12px;font-weight:700;padding:3px 8px;border-radius:7px}
+.deal{align-self:flex-start;background:#E4EEF8;color:var(--navy);font-size:12px;font-weight:600;padding:3px 8px;border-radius:7px}
+.stock{margin-top:auto;padding-top:6px}
+.stock .bar{height:6px;border-radius:3px;background:#FFE2CC;overflow:hidden}
+.stock .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--sale));border-radius:3px}
+.stock .row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:5px}
+.stock .row b{color:var(--orange-700)}
+.loc{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--muted)}
+
+.empty{background:#fff;border:1px dashed var(--strong);border-radius:var(--r);padding:50px;text-align:center;color:var(--muted)}
+.pager{display:flex;justify-content:center;gap:6px;margin-top:26px}
+.pager button{min-width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600}
+.pager button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pager button:disabled{opacity:.4;cursor:default}
+
+/* ---------- Trust strip ---------- */
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.trust div{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)}
+.trust b{display:block;color:var(--ink);font-size:14px;font-family:var(--h)}
+.trust i{width:38px;height:38px;border-radius:11px;background:var(--orange-100);color:var(--orange-700);display:grid;place-items:center;flex:none}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;background:rgba(15,42,68,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.open{display:flex}
+.mbox{background:#fff;border-radius:20px;max-width:920px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:1.05fr 1fr;position:relative}
+.mclose{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);font-size:20px;z-index:2}
+.gal{padding:18px;background:#F7F9FB}
+.gal .big{position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#EEF2F6}
+.gal .big img,.gal .big svg{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.thumbs button{width:62px;height:62px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;background:#EEF2F6}
+.thumbs button.on{border-color:var(--orange)}
+.thumbs img,.thumbs svg{width:100%;height:100%;object-fit:cover;display:block}
+.mdet{padding:26px 26px 22px;display:flex;flex-direction:column;gap:12px}
+.mdet h2{font-family:var(--h);font-size:22px;margin:0;line-height:1.25}
+.pbox{background:var(--orange-100);border-radius:14px;padding:14px 16px}
+.pbox .now{font-family:var(--h);font-size:30px;color:var(--sale);font-weight:800}
+.pbox .was{color:var(--muted);font-size:14px;margin-top:2px}
+.pbox .was s{color:var(--icon)}
+.pbox .was b{color:var(--sale)}
+.pbox .sv{margin-top:8px;font-weight:700;color:var(--ok);font-size:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:600}
+.condbar{display:flex;gap:3px;margin-top:4px}
+.condbar i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.condbar i.on{background:var(--ok)}
+.note{font-size:13px;color:var(--muted);background:var(--bg);border-radius:10px;padding:10px 12px;line-height:1.5}
+.cta{display:flex;gap:10px;margin-top:auto}
+.btn{flex:1;height:48px;border-radius:12px;border:0;font-weight:700;font-size:15px}
+.btn-p{background:var(--orange);color:#fff}
+.btn-p:hover{background:var(--orange-p)}
+.btn-o{background:#fff;border:1.5px solid var(--navy);color:var(--navy)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{background:var(--navy);color:#9FB2C6;font-size:13px;padding:26px 0}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+@media (max-width:980px){
+  nav.cats{display:none}
+  .acct{margin-left:auto}
+  .search{min-width:0}
+  .acct .me .nm2,.acct .me .role{display:none}
+  .hero{grid-template-columns:1fr}
+  .countdown{justify-self:stretch;max-width:none}
+  .layout{grid-template-columns:1fr}
+  aside.filters{position:fixed;inset:0 25% 0 0;max-height:none;top:0;z-index:55;border-radius:0;transform:translateX(-105%);transition:transform .25s}
+  aside.filters.open{transform:none;box-shadow:0 0 0 100vw rgba(15,42,68,.45)}
+  .mfilter{display:inline-flex;border:1px solid var(--navy);background:#fff;border-radius:10px;padding:8px 12px;font-weight:600;font-size:13px}
+  .trust{grid-template-columns:repeat(2,1fr)}
+  .mbox{grid-template-columns:1fr}
+}
+@media (max-width:700px){ .search{display:none} }
+@media (max-width:560px){
+  .topbar{display:none}
+  .hero{padding:22px}
+  .hero h1{font-size:28px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .info{padding:10px}
+  .price b{font-size:16px}
+  .nm{font-size:13.5px}
+  aside.filters{inset:0 12% 0 0}
+  .trust div{padding:10px;font-size:12px;gap:8px}
+  .trust i{width:30px;height:30px}
+  .stock .row{flex-direction:column;gap:2px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <span>🔥 Thanh lý vợt cầu lông &amp; pickleball chính hãng – <b>ảnh thật từng cây</b></span>
+  <span class="sp"></span>
+  <span>Giao dịch trực tiếp tại Hà Nội</span><span>·</span><span>Xem vợt trước khi mua</span>
+</div></div>
+
+<header class="main"><div class="wrap">
+  <a class="logo" href="#thanh-ly" data-nav="all"><img src="assets/logo.svg" alt=""><b style="font-weight:inherit">Re<span>Rally</span></b></a>
+  <label class="search"><input id="q" placeholder="Tìm vợt: Astrox, Joola, Luzz…"><button type="button">Tìm</button></label>
+  <nav class="cats">
+    <a href="#cau-long" data-nav="bad">Vợt cầu lông</a><a href="#pickleball" data-nav="pk">Pickleball</a><a href="#ban-vot" data-nav="sell" data-sell>Đăng bán</a><a class="on" href="#thanh-ly" data-nav="all">Thanh lý</a>
+  </nav>
+  <div class="acct" id="acct"></div>
+  <button class="cartbtn" id="cartBtn" aria-label="Giỏ hàng"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.2L21 8H6.2"/></svg><em id="cartN">0</em></button>
+</div></header>
+
+<div class="wrap">
+  <div class="crumb"><a href="#thanh-ly" data-nav="all">Trang chủ</a> / <a href="#thanh-ly" data-nav="all">Thanh lý</a> / <b id="crumbCur">Vợt cầu lông &amp; pickleball</b></div>
+
+  <section class="hero">
+    <div style="position:relative;z-index:1">
+      <span class="tag">⚡ Thanh lý vợt</span>
+      <h1>Vợt chính hãng<br><span>giá pass chỉ từ <span id="hero-min">…</span></span></h1>
+      <p>Vợt mới và đã qua sử dụng, chụp ảnh thật từng cây, ghi rõ tình trạng và lỗi nếu có. Giao dịch trực tiếp tại Hà Nội.</p>
+      <div class="perks">
+        <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Ảnh chụp thật từng cây</div>
+        <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Ghi rõ độ mới, lỗi nếu có</div>
+        <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>Số lượng có hạn</div>
+      </div>
+    </div>
+    <div class="countdown">
+      <div class="lb">Đang pass</div>
+      <div class="t"><div><b id="st-n">0</b><small>cây vợt</small></div><div><b id="st-new">0</b><small>vợt mới</small></div><div><b id="st-min">0</b><small>giá từ</small></div></div>
+      <div class="stat"><div><b>📍 Lạc Long Quân</b>Phú Thượng, Hà Nội</div><div><b>🤝 GDTT</b>thoải mái</div></div>
+    </div>
+  </section>
+
+  <div class="trust">
+    <div><i>📷</i><span><b>Ảnh thật</b>Chụp từng cây, không ảnh mạng</span></div>
+    <div><i>🔍</i><span><b>Mô tả trung thực</b>Ghi rõ độ mới &amp; lỗi nếu có</span></div>
+    <div><i>🤝</i><span><b>Giao dịch trực tiếp</b>Xem, cầm thử vợt rồi mới trả tiền</span></div>
+    <div><i>📍</i><span><b>Hà Nội</b>Lạc Long Quân – Phú Thượng</span></div>
+  </div>
+
+  <div class="layout">
+    <aside class="filters" id="filters">
+      <div class="fhead"><b>Bộ lọc</b><button id="clearAll">Xoá tất cả</button></div>
+      <div class="fg"><h4>Loại vợt</h4><div id="f-cat"></div></div>
+      <div class="fg"><h4>Mức giảm giá</h4><div class="chips" id="f-disc"></div></div>
+      <div class="fg"><h4>Khoảng giá thanh lý</h4><div id="f-price"></div></div>
+      <div class="fg"><h4>Thương hiệu</h4><div id="f-brand"></div></div>
+      <div class="fg"><h4>Tình trạng</h4><div id="f-cond"></div></div>
+      <div class="fg"><h4>Khu vực</h4><div id="f-loc"></div></div>
+    </aside>
+
+    <main>
+      <div class="toolbar">
+        <button class="mfilter" id="openF">☰ Bộ lọc</button>
+        <div class="count">Hiển thị <b id="cnt">0</b> sản phẩm thanh lý</div>
+        <span class="sp"></span>
+        <div class="sorts" id="sorts">
+          <button data-s="disc">Giảm nhiều nhất</button>
+          <button data-s="save">Tiết kiệm nhiều</button>
+          <button data-s="asc">Giá thấp → cao</button>
+          <button data-s="desc">Giá cao → thấp</button>
+          <button data-s="new">Mới nhất</button>
+        </div>
+      </div>
+      <div class="active-tags" id="tags"></div>
+      <div class="grid" id="grid"></div>
+      <div class="pager" id="pager"></div>
+    </main>
+  </div>
+</div>
+
+<footer><div class="wrap"><span><b style="color:#fff">ReRally</b> · Chợ đồ thể thao vợt đã qua sử dụng</span><span>Giá gốc tham khảo theo giá niêm yết chính hãng tại thời điểm đăng.</span></div></footer>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<!-- Ngăn kéo: giỏ hàng / đơn mua / vợt đã lưu / tin đăng -->
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dh"><b id="dTitle">Giỏ hàng</b><button class="mclose" style="position:static" data-dclose aria-label="Đóng">×</button></div>
+  <div class="dtabs" id="dTabs"></div>
+  <div class="db" id="dBody"></div>
+  <div class="df" id="dFoot"></div>
+</aside>
+
+<!-- Thanh toán -->
+<div class="modal" id="coModal"><div class="lbox" style="max-width:520px">
+  <button class="mclose" data-close aria-label="Đóng">×</button>
+  <h2>Thanh toán với Safe Pay</h2>
+  <p class="why">Tiền do đối tác thanh toán giữ, chỉ chuyển cho người bán khi bạn xác nhận đã nhận vợt.</p>
+  <div class="co-items" id="coItems"></div>
+  <div class="lerr" id="coErr"></div>
+  <form id="coForm">
+    <div class="g2">
+      <label class="fld"><span>Họ và tên người nhận</span><input name="name" autocomplete="name" required></label>
+      <label class="fld"><span>Số điện thoại</span><input name="phone" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx" required></label>
+    </div>
+    <div class="fld"><span>Hình thức nhận</span>
+      <label class="opt"><input type="radio" name="method" value="meet" checked> <b>Giao dịch trực tiếp</b> – gặp người bán, xem vợt rồi xác nhận</label>
+      <label class="opt"><input type="radio" name="method" value="ship"> <b>Giao hàng</b> – người bán gửi qua đơn vị vận chuyển</label>
+    </div>
+    <label class="fld"><span>Ghi chú cho người bán (tuỳ chọn)</span><input name="note" placeholder="VD: hẹn tối thứ 7 tại sân Phú Thượng"></label>
+    <div class="co-sum" id="coSum"></div>
+    <button class="btn btn-p" style="width:100%">Thanh toán</button>
+  </form>
+</div></div>
+
+<!-- Đặt mua thành công -->
+<div class="modal" id="okModal"><div class="lbox" style="text-align:center">
+  <div class="okring">✓</div>
+  <h2>Đặt mua thành công</h2>
+  <p class="why" id="okText"></p>
+  <div style="display:flex;gap:10px;margin-top:14px"><button class="btn btn-o" data-close>Tiếp tục xem</button><button class="btn btn-p" id="okOrders">Xem đơn mua</button></div>
+</div></div>
+
+<!-- Đăng bán -->
+<div class="modal" id="sellModal"><div class="lbox" style="max-width:560px">
+  <button class="mclose" data-close aria-label="Đóng">×</button>
+  <h2>Đăng bán vợt</h2>
+  <p class="why">Tin sẽ được ReRally duyệt trước khi lên trang thanh lý.</p>
+  <div class="lerr" id="sellErr"></div>
+  <form id="sellForm">
+    <label class="fld"><span>Tên vợt</span><input name="name" placeholder="VD: Yonex Astrox 88D Pro" required></label>
+    <div class="g2">
+      <label class="fld"><span>Thương hiệu</span><input name="brand" required></label>
+      <label class="fld"><span>Loại</span><select name="cat"><option value="bad">Vợt cầu lông</option><option value="pk">Vợt pickleball</option></select></label>
+      <label class="fld"><span>Giá mua mới (đ) – tuỳ chọn</span><input name="orig" inputmode="numeric"></label>
+      <label class="fld"><span>Giá muốn bán (đ)</span><input name="sale" inputmode="numeric" required></label>
+      <label class="fld"><span>Độ mới (%)</span><input name="cond" type="number" min="1" max="100" value="90" required></label>
+      <label class="fld"><span>Khu vực</span><input name="loc" value="Hà Nội"></label>
+    </div>
+    <label class="fld"><span>Thông số (tuỳ chọn)</span><input name="spec" placeholder="4U · G5 · Nặng đầu"></label>
+    <label class="fld"><span>Mô tả thực tế, lỗi nếu có</span><input name="note" placeholder="VD: khung không nứt, trầy nhẹ đầu vợt"></label>
+    <label class="fld"><span>Số ảnh đã chụp</span><select name="photos"><option value="6">Đủ 6 ảnh + ảnh xác minh</option><option value="3">3 ảnh, chưa có ảnh xác minh</option><option value="0">Chưa có ảnh</option></select></label>
+    <button class="btn btn-p" style="width:100%">Gửi duyệt</button>
+  </form>
+</div></div>
+
+<!-- Báo vấn đề -->
+<div class="modal" id="dispModal"><div class="lbox">
+  <button class="mclose" data-close aria-label="Đóng">×</button>
+  <h2>Báo vấn đề với đơn hàng</h2>
+  <p class="why">Tiền sẽ chuyển sang <b>Tạm khoá</b>, người bán chưa nhận được. ReRally sẽ xem xét.</p>
+  <form id="dispForm">
+    <label class="fld"><span>Vấn đề</span><select name="reason"><option>Hàng không đúng mô tả</option><option>Vợt bị nứt / hư hỏng chưa được báo</option><option>Không phải hàng chính hãng</option><option>Người bán không giao hàng</option></select></label>
+    <label class="fld"><span>Mô tả thêm</span><input name="more" placeholder="VD: khung có vết nứt ở cổ vợt"></label>
+    <button class="btn btn-p" style="width:100%">Gửi và tạm khoá tiền</button>
+  </form>
+</div></div>
+
+<!-- Đăng nhập / Đăng ký -->
+<div class="modal" id="loginModal"><div class="lbox">
+  <button class="mclose" data-lclose aria-label="Đóng">×</button>
+  <h2 id="lTitle">Đăng nhập ReRally</h2>
+  <p class="why" id="lWhy">Đăng nhập để mua vợt, lưu tin và theo dõi đơn hàng.</p>
+  <div class="ltabs"><button data-ltab="login" class="on">Đăng nhập</button><button data-ltab="register">Đăng ký</button></div>
+  <div class="lerr" id="lErr"></div>
+  <form id="lForm" autocomplete="on">
+    <label class="fld" data-only="register" hidden><span>Họ và tên</span><input name="name" autocomplete="name"></label>
+    <label class="fld"><span>Email hoặc số điện thoại</span><input name="contact" autocomplete="username" required></label>
+    <label class="fld"><span>Mật khẩu</span><input name="pass" type="password" autocomplete="current-password" required></label>
+    <button class="btn btn-p" style="width:100%" id="lSubmit">Đăng nhập</button>
+  </form>
+  <div class="demo">
+    <p>Bản demo: vào nhanh bằng tài khoản mẫu (xem trong <code>data/admin-demo.js</code>).</p>
+    <div class="row2"><button data-quick="user">Vào với vai trò User</button><button class="a" data-quick="admin">Vào với vai trò Admin</button></div>
+  </div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="data/thanh-ly.js"></script>
+<script src="data/admin-demo.js"></script>
+<script src="data/store.js"></script>
+<script>if(typeof RR==="undefined"){addEventListener("DOMContentLoaded",function(){document.body.insertAdjacentHTML("afterbegin","<div style=\"position:fixed;inset:0;z-index:99999;background:#F4F6F9;display:flex;align-items:center;justify-content:center;padding:24px;font:15px/1.6 system-ui,sans-serif;color:#0F2A44\"><div style=\"max-width:520px;background:#fff;border-radius:16px;padding:28px;box-shadow:0 8px 30px rgba(15,42,68,.12)\"><h2 style=\"margin:0 0 10px\">Chưa tải được dữ liệu ReRally</h2><p style=\"margin:0 0 10px\">Không tìm thấy thư mục <b>data/</b> cạnh file này. Thường là do bạn mở file HTML <b>trực tiếp bên trong file .zip</b>.</p><p style=\"margin:0\">Cách sửa: chuột phải file .zip → <b>Extract All… (Giải nén tất cả)</b>, rồi mở file HTML trong thư mục vừa giải nén. Giữ nguyên các thư mục <b>data/</b> và <b>assets/</b> cạnh file HTML.</p></div></div>")})}</script>
+<script>
+/* Dữ liệu ở data/thanh-ly.js (dùng chung với prototype) + thay đổi của admin (data/store.js) */
+const loadProducts = () => RR.products().map(p => Object.assign(p, { imgs: p.imgs.map(encodeURI) })); // tên file có dấu cách vẫn hiển thị được
+let PRODUCTS = loadProducts();
+
+/* ---------- Helpers ---------- */
+const vnd = n => n.toLocaleString('vi-VN') + 'đ';
+const pct = p => p.orig ? Math.round((1 - p.sale / p.orig) * 100) : 0;
+const saved = p => p.orig ? p.orig - p.sale : 0;
+const condLabel = c => c >= 100 ? 'Mới 100%' : c >= 95 ? 'Như mới ' + c + '%' : 'Đã dùng ' + c + '%';
+const $ = s => document.querySelector(s);
+
+/* Ảnh minh hoạ SVG khi chưa có ảnh thật */
+function art(p, big){
+  const bg = `hsl(${(p.id*47)%360} 30% 94%)`;
+  const id = 'g'+p.id+(big?'b':'');
+  if (p.cat === 'pk') {
+    return `<svg class="art" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="300" fill="${bg}"/>
+      <ellipse cx="150" cy="268" rx="60" ry="8" fill="rgba(15,42,68,.10)"/>
+      <g transform="rotate(-14 150 150)">
+        <rect x="88" y="34" width="124" height="150" rx="38" fill="${p.color}" stroke="#fff" stroke-width="5"/>
+        <path d="M100 150 L200 70" stroke="${p.accent}" stroke-width="14" stroke-linecap="round" opacity=".9"/>
+        <path d="M110 170 L195 105" stroke="${p.accent}" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+        <text x="150" y="60" font-family="Inter,Arial" font-weight="700" font-size="13" fill="#fff" text-anchor="middle">${p.brand.toUpperCase()}</text>
+        <rect x="136" y="182" width="28" height="80" rx="10" fill="#22303F"/>
+        <path d="M136 196h28M136 212h28M136 228h28M136 244h28" stroke="#3A4B5E" stroke-width="3"/>
+      </g></svg>`;
+  }
+  let strings = '';
+  for (let i = -5; i <= 5; i++) strings += `<line x1="${150+i*9}" y1="20" x2="${150+i*9}" y2="150"/><line x1="90" y1="${85+i*9}" x2="210" y2="${85+i*9}"/>`;
+  return `<svg class="art" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="300" fill="${bg}"/>
+    <defs><clipPath id="${id}"><ellipse cx="150" cy="85" rx="49" ry="62"/></clipPath></defs>
+    <ellipse cx="150" cy="282" rx="40" ry="6" fill="rgba(15,42,68,.10)"/>
+    <g transform="rotate(-28 150 150)">
+      <g clip-path="url(#${id})" stroke="rgba(15,42,68,.35)" stroke-width="1.2">${strings}</g>
+      <ellipse cx="150" cy="85" rx="53" ry="66" fill="none" stroke="${p.color}" stroke-width="9"/>
+      <ellipse cx="150" cy="85" rx="53" ry="66" fill="none" stroke="${p.accent}" stroke-width="2" stroke-dasharray="18 60" opacity=".9"/>
+      <path d="M146 150 L148 168 M154 150 L152 168" stroke="${p.color}" stroke-width="5"/>
+      <rect x="147" y="166" width="6" height="72" rx="3" fill="${p.color}"/>
+      <rect x="140" y="236" width="20" height="58" rx="7" fill="#22303F"/>
+      <path d="M140 248l20 6M140 262l20 6M140 276l20 6" stroke="${p.accent}" stroke-width="2" opacity=".7"/>
+    </g>
+    <text x="16" y="286" font-family="Inter,Arial" font-weight="700" font-size="12" fill="rgba(15,42,68,.35)">${p.brand.toUpperCase()}</text></svg>`;
+}
+
+/* ---------- Filters config ---------- */
+const CATS = [['bad','Vợt cầu lông'],['pk','Vợt pickleball']];
+const DISCS = [20,30,40,50];
+const PRICES = [['<1','Dưới 1 triệu',0,1e6],['1-2','1 – 2 triệu',1e6,2e6],['2-3','2 – 3 triệu',2e6,3e6],['>3','Trên 3 triệu',3e6,1e12]];
+const CONDS = [['new','Mới 100% (tồn kho)',100,101],['95','Như mới (95–99%)',95,100],['90','Tốt (90–94%)',90,95],['80','Đã dùng (dưới 90%)',0,90]];
+const BRANDS = [...new Set(PRODUCTS.map(p=>p.brand))].sort();
+const LOCS = [...new Set(PRODUCTS.map(p=>p.loc))].sort();
+
+const HAS_ORIG = PRODUCTS.some(p=>p.orig);   // chưa có giá gốc -> ẩn lọc/sắp xếp theo % giảm
+const state = {cat:new Set(), disc:0, price:new Set(), brand:new Set(), cond:new Set(), loc:new Set(), q:'', sort:HAS_ORIG?'disc':'asc', page:1};
+const PER = 12;
+
+function checkList(el, items, key, countFn){
+  const rows = items.map(([v,l]) => [v,l,countFn(v)]).filter(r => r[2] > 0);   // bỏ lựa chọn không có vợt nào
+  $(el).innerHTML = rows.map(([v,l,c]) => `<label><input type="checkbox" data-k="${key}" value="${v}"> ${l}<small>${c}</small></label>`).join('');
+  $(el).closest('.fg').hidden = rows.length < 2;                               // chỉ 1 lựa chọn thì lọc vô nghĩa
+}
+if (!HAS_ORIG) {
+  $('#f-disc').closest('.fg').hidden = true;
+  document.querySelectorAll('#sorts [data-s="disc"],#sorts [data-s="save"]').forEach(b=>b.remove());
+}
+checkList('#f-cat', CATS, 'cat', v => PRODUCTS.filter(p=>p.cat===v).length);
+checkList('#f-price', PRICES, 'price', v => { const r=PRICES.find(x=>x[0]===v); return PRODUCTS.filter(p=>p.sale>=r[2]&&p.sale<r[3]).length; });
+checkList('#f-brand', BRANDS.map(b=>[b,b]), 'brand', v => PRODUCTS.filter(p=>p.brand===v).length);
+checkList('#f-cond', CONDS, 'cond', v => { const r=CONDS.find(x=>x[0]===v); return PRODUCTS.filter(p=>p.cond>=r[2]&&p.cond<r[3]).length; });
+checkList('#f-loc', LOCS.map(b=>[b,b]), 'loc', v => PRODUCTS.filter(p=>p.loc===v).length);
+$('#f-disc').innerHTML = DISCS.map(d=>`<button class="chip" data-d="${d}">Từ ${d}%</button>`).join('');
+
+document.querySelectorAll('aside input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
+  const s = state[cb.dataset.k]; cb.checked ? s.add(cb.value) : s.delete(cb.value); state.page = 1; render();
+}));
+$('#f-disc').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const d = +b.dataset.d; state.disc = state.disc === d ? 0 : d; state.page = 1; render();
+});
+$('#sorts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; state.sort = b.dataset.s; state.page = 1; render();
+});
+$('#q').addEventListener('input', e => { state.q = e.target.value.trim().toLowerCase(); state.page = 1; render(); });
+$('#clearAll').onclick = () => { ['cat','price','brand','cond','loc'].forEach(k=>state[k].clear()); state.disc=0; state.q=''; $('#q').value=''; document.querySelectorAll('aside input').forEach(i=>i.checked=false); render(); };
+$('#openF').onclick = e => { e.stopPropagation(); $('#filters').classList.add('open'); };
+document.addEventListener('click', e => { const f=$('#filters'); if (f.classList.contains('open') && !f.contains(e.target)) f.classList.remove('open'); });
+
+function filtered(){
+  let list = PRODUCTS.filter(p => {
+    if (state.cat.size && !state.cat.has(p.cat)) return false;
+    if (state.brand.size && !state.brand.has(p.brand)) return false;
+    if (state.loc.size && !state.loc.has(p.loc)) return false;
+    if (state.disc && pct(p) < state.disc) return false;
+    if (state.price.size && ![...state.price].some(v=>{const r=PRICES.find(x=>x[0]===v);return p.sale>=r[2]&&p.sale<r[3];})) return false;
+    if (state.cond.size && ![...state.cond].some(v=>{const r=CONDS.find(x=>x[0]===v);return p.cond>=r[2]&&p.cond<r[3];})) return false;
+    if (state.q && !(p.name+' '+p.brand).toLowerCase().includes(state.q)) return false;
+    return true;
+  });
+  const S = {disc:(a,b)=>pct(b)-pct(a), save:(a,b)=>saved(b)-saved(a), asc:(a,b)=>a.sale-b.sale, desc:(a,b)=>b.sale-a.sale, new:(a,b)=>a.days-b.days};
+  return list.sort(S[state.sort]);
+}
+
+function card(p){
+  const d = pct(p), total = p.qty + p.sold, left = Math.max(8, Math.round(p.sold/total*100));
+  const img = p.imgs.length
+    ? `<img class="main" src="${p.imgs[0]}" alt="${p.name}" loading="lazy" style="object-position:50% 35%">${p.imgs[1]?`<img class="alt" src="${p.imgs[1]}" alt="" loading="lazy" style="object-position:50% 20%">`:''}<span class="realtag">Ảnh thật</span><span class="nphoto">📷 ${p.imgs.length}</span>`
+    : art(p);
+  return `<article class="card" data-id="${p.id}">
+    <div class="pimg">${img}${d?`<span class="disc">-${d}%</span>`:''}<span class="cond ${p.cond>=100?'new':''}">${condLabel(p.cond)}</span>${p.soldOut?'<span class="soldout">ĐÃ BÁN</span>':''}</div>
+    <div class="info">
+      <div class="brand">${p.brand} · ${p.cat==='pk'?'Pickleball':'Cầu lông'}<button class="fav ${isFav(p.id)?'on':''}" data-fav="${p.id}" aria-label="Lưu vợt">${isFav(p.id)?'♥':'♡'}</button></div>
+      <div class="nm">${p.name}</div>
+      <div class="specs">${p.spec}</div>
+      <div class="price"><b>${vnd(p.sale)}</b>${p.orig?`<s>${vnd(p.orig)}</s>`:''}</div>
+      ${p.orig?`<span class="save">Tiết kiệm ${vnd(saved(p))}</span>`:''}
+      ${p.deal?`<span class="deal">🤝 ${p.deal}</span>`:''}
+      <div class="stock"><div class="bar"><i style="width:${left}%"></i></div>
+        <div class="row"><span>${p.qty<=1?'<b>Chỉ còn 1 cây</b>':'Còn '+p.qty+' cây'}</span><span class="loc">📍 ${p.loc}</span></div></div>
+    </div></article>`;
+}
+
+function render(){
+  const list = filtered(), pages = Math.max(1, Math.ceil(list.length/PER));
+  state.page = Math.min(state.page, pages);
+  const slice = list.slice((state.page-1)*PER, state.page*PER);
+  $('#cnt').textContent = list.length;
+  $('#grid').innerHTML = slice.length ? slice.map(card).join('') : `<div class="empty" style="grid-column:1/-1">Không có vợt nào khớp bộ lọc.<br><br><button class="chip" onclick="document.getElementById('clearAll').click()">Xoá bộ lọc</button></div>`;
+  $('#pager').innerHTML = pages < 2 ? '' :
+    `<button ${state.page===1?'disabled':''} data-p="${state.page-1}">‹</button>` +
+    Array.from({length:pages},(_,i)=>`<button class="${i+1===state.page?'on':''}" data-p="${i+1}">${i+1}</button>`).join('') +
+    `<button ${state.page===pages?'disabled':''} data-p="${state.page+1}">›</button>`;
+  document.querySelectorAll('#sorts button').forEach(b=>b.classList.toggle('on', b.dataset.s===state.sort));
+  document.querySelectorAll('#f-disc .chip').forEach(b=>b.classList.toggle('on', +b.dataset.d===state.disc));
+  // active tags
+  const tags = [];
+  const lab = (k,v) => ({cat:CATS,price:PRICES,cond:CONDS}[k]||[]).find(x=>x[0]===v)?.[1] || v;
+  ['cat','price','brand','cond','loc'].forEach(k => state[k].forEach(v => tags.push([k,v,lab(k,v)])));
+  if (state.disc) tags.push(['disc',state.disc,'Giảm từ '+state.disc+'%']);
+  $('#tags').innerHTML = tags.map(([k,v,l])=>`<span>${l}<button data-k="${k}" data-v="${v}">×</button></span>`).join('');
+}
+$('#tags').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const {k,v} = b.dataset;
+  if (k==='disc') state.disc = 0; else { state[k].delete(v); const cb=document.querySelector(`aside input[data-k="${k}"][value="${v}"]`); if (cb) cb.checked=false; }
+  render();
+});
+$('#pager').addEventListener('click', e => { const b=e.target.closest('button'); if(!b||b.disabled) return; state.page=+b.dataset.p; render(); window.scrollTo({top:$('.layout').offsetTop-80,behavior:'smooth'}); });
+$('#grid').addEventListener('click', e => {
+  const f = e.target.closest('[data-fav]');
+  if (f) { e.stopPropagation(); toast(RR.toggleFav('p:'+f.dataset.fav) ? 'Đã lưu vào “Vợt đã lưu”' : 'Đã bỏ lưu'); return; }
+  const c=e.target.closest('.card'); if (c) openModal(+c.dataset.id);
+});
+
+/* ---------- Quick view ---------- */
+function openModal(id){
+  const p = PRODUCTS.find(x=>x.id===id), d = pct(p);
+  const media = p.imgs.length ? p.imgs.map(src=>`<img src="${src}" alt="${p.name}">`) : [art(p,true)];
+  const bars = Array.from({length:10},(_,i)=>`<i class="${i < Math.round(p.cond/10) ? 'on':''}"></i>`).join('');
+  $('#mbox').innerHTML = `<button class="mclose" aria-label="Đóng">×</button>
+    <div class="gal"><div class="big" id="big">${media[0]}${d?`<span class="disc">-${d}%</span>`:''}${p.imgs.length?'<span class="realtag">Ảnh chụp thật</span>':''}</div>
+      ${media.length>1?`<div class="thumbs">${media.map((m,i)=>`<button class="${i?'':'on'}" data-i="${i}">${m}</button>`).join('')}</div>`:''}</div>
+    <div class="mdet">
+      <div class="brand">${p.brand} · ${p.cat==='pk'?'Vợt pickleball':'Vợt cầu lông'}</div>
+      <h2>${p.name}</h2>
+      <div class="pbox">
+        <div class="now">${vnd(p.sale)}</div>
+        ${p.orig ? `<div class="was">Giá gốc chính hãng: <s>${vnd(p.orig)}</s> &nbsp;<b>-${d}%</b></div>
+        <div class="sv">✓ Bạn tiết kiệm ${vnd(saved(p))}</div>` : `<div class="was">Giá pass công khai</div>`}
+      </div>
+      <dl class="kv">
+        <dt>Tình trạng</dt><dd>${condLabel(p.cond)}<div class="condbar">${bars}</div></dd>
+        <dt>Thông số</dt><dd>${p.spec}</dd>
+        <dt>Khu vực</dt><dd>📍 ${p.addr || p.loc + ', Hà Nội'}</dd>
+        ${p.deal?`<dt>Giao dịch</dt><dd>🤝 ${p.deal}</dd>`:''}
+        <dt>Số lượng</dt><dd style="color:var(--orange-700)">${p.qty<=1?'Chỉ còn 1 cây':'Còn '+p.qty+' cây'}${p.sold?' · đã bán '+p.sold:''}</dd>
+      </dl>
+      <div class="note"><b>Mô tả thực tế:</b> ${p.note}</div>
+      <div class="cta"><button class="btn btn-o favbig ${isFav(p.id)?'on':''}" id="favBtn" aria-label="Lưu vợt">${isFav(p.id)?'♥':'♡'}</button><button class="btn btn-o" id="addCart">${RR.cart().includes(p.id)?'Đã có trong giỏ':'Thêm vào giỏ'}</button><button class="btn btn-p" id="buyNow">Mua ngay</button></div>
+    </div>`;
+  const big = $('#big');
+  $('#mbox').querySelectorAll('.thumbs button').forEach(b => b.onclick = () => {
+    $('#mbox').querySelectorAll('.thumbs button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    big.firstElementChild.outerHTML = media[+b.dataset.i];
+  });
+  $('#mbox .mclose').onclick = closeModal;
+  if (p.soldOut) { $('#addCart').disabled = $('#buyNow').disabled = true; $('#buyNow').textContent = 'Đã bán'; }
+  $('#favBtn').onclick = () => { const on = RR.toggleFav('p:'+p.id); $('#favBtn').textContent = on?'♥':'♡'; $('#favBtn').classList.toggle('on', on); toast(on?'Đã lưu vào “Vợt đã lưu”':'Đã bỏ lưu'); };
+  $('#addCart').onclick = () => { addCart(p); closeModal(); };
+  $('#buyNow').onclick = () => {
+    closeModal();
+    if (!RR.session()) { pendingBuy = p.id; openLogin('login', 'Đăng nhập để mua “' + p.name + '”'); return; }
+    RR.cartAdd(p.id); openCheckout([p.id]);
+  };
+  $('#modal').classList.add('open'); document.body.style.overflow='hidden';
+}
+function closeModal(){ $('#modal').classList.remove('open'); document.body.style.overflow=''; }
+$('#modal').addEventListener('click', e => { if (e.target.id==='modal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+let pendingBuy = null;
+const isFav = id => RR.favs().includes('p:'+id);
+function addCart(p){ if (RR.cart().includes(p.id)) { toast('Vợt này đã có trong giỏ'); return; } RR.cartAdd(p.id); toast('Đã thêm “'+p.name+'” vào giỏ'); }
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2200); }
+
+/* ---------- Stats ---------- */
+const minSale = Math.min(...PRODUCTS.map(p=>p.sale));
+const short = n => (n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1}) + 'tr';
+$('#st-n').textContent = PRODUCTS.length;
+$('#st-new').textContent = PRODUCTS.filter(p=>p.cond>=100).length;
+$('#st-min').textContent = short(minSale);
+$('#hero-min').textContent = vnd(minSale);
+
+/* ---------- Đăng nhập & tài khoản ---------- */
+let lMode = 'login';
+function openLogin(mode = 'login', why){
+  setLMode(mode); $('#lErr').classList.remove('show'); $('#lForm').reset();
+  $('#lWhy').textContent = why || 'Đăng nhập để mua vợt, lưu tin và theo dõi đơn hàng.';
+  $('#loginModal').classList.add('open'); setTimeout(()=>$('#lForm [name=contact]').focus(), 50);
+}
+function setLMode(m){
+  lMode = m;
+  document.querySelectorAll('[data-ltab]').forEach(b=>b.classList.toggle('on', b.dataset.ltab===m));
+  document.querySelectorAll('[data-only="register"]').forEach(e=>e.hidden = m!=='register');
+  $('#lTitle').textContent = m==='login' ? 'Đăng nhập ReRally' : 'Tạo tài khoản ReRally';
+  $('#lSubmit').textContent = m==='login' ? 'Đăng nhập' : 'Đăng ký';
+  $('#lForm [name=pass]').autocomplete = m==='login' ? 'current-password' : 'new-password';
+}
+function afterLogin(r){
+  if (r.error){ $('#lErr').textContent = r.error; $('#lErr').classList.add('show'); return; }
+  $('#loginModal').classList.remove('open');
+  toast('Xin chào ' + r.session.name + (r.session.role==='admin' ? ' · quyền Quản trị' : ''));
+  if (pendingBuy) { const id = pendingBuy; pendingBuy = null; RR.cartAdd(id); openCheckout([id]); }
+  else if (pendingAct) { const f = pendingAct; pendingAct = null; f(); }
+}
+$('#lForm').addEventListener('submit', e => {
+  e.preventDefault(); const f = new FormData(e.target);
+  afterLogin(lMode==='login' ? RR.login(f.get('contact'), f.get('pass')) : RR.register({name:f.get('name').trim(), contact:f.get('contact').trim(), pass:f.get('pass')}));
+});
+document.querySelectorAll('[data-ltab]').forEach(b=>b.onclick=()=>{ setLMode(b.dataset.ltab); $('#lErr').classList.remove('show'); });
+document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>afterLogin(RR.quickLogin(b.dataset.quick)));
+$('[data-lclose]').onclick = () => $('#loginModal').classList.remove('open');
+$('#loginModal').addEventListener('click', e => { if (e.target.id==='loginModal') e.target.classList.remove('open'); });
+
+function renderAcct(){
+  const s = RR.session(), el = $('#acct');
+  if (!s){ el.innerHTML = `<button class="login-btn" id="loginBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Đăng nhập</button>`; $('#loginBtn').onclick = () => openLogin(); return; }
+  const adm = s.role==='admin';
+  el.innerHTML = `<button class="me" id="meBtn"><span class="av ${adm?'admin':''}">${RR.initials(s.name)}</span><span class="nm2">${s.name}</span><span class="role ${adm?'admin':''}">${adm?'Admin':'User'}</span></button>
+    <div class="dd" id="dd"><div class="hd"><b>${s.name}</b><small>${s.contact}</small></div>
+      ${adm ? `<a class="admin-link" href="rerally-admin.html">⚙️ Trang quản trị</a>` : ''}
+      <button data-drawer="orders">🧾 Đơn mua của tôi</button>
+      <button data-drawer="listings">📋 Tin đăng của tôi</button>
+      <button data-drawer="saved">♡ Vợt đã lưu</button>
+      <button data-sell>＋ Đăng bán vợt</button>
+      <button id="logoutBtn">↩ Đăng xuất</button></div>`;
+  $('#meBtn').onclick = e => { e.stopPropagation(); $('#dd').classList.toggle('open'); };
+  $('#logoutBtn').onclick = () => { RR.logout(); closeDrawer(); toast('Đã đăng xuất'); };
+}
+document.addEventListener('click', e => { const d = $('#dd'); if (d && !e.target.closest('#acct')) d.classList.remove('open'); });
+document.addEventListener('keydown', e => { if (e.key==='Escape') $('#loginModal').classList.remove('open'); });
+/* ---------- Ngăn kéo: giỏ hàng, đơn mua, vợt đã lưu, tin đăng ---------- */
+let pendingAct = null, drawerView = null, coIds = [], dispId = null;
+const allP = () => RR.products({ all: true }).map(p => Object.assign(p, { imgs: p.imgs.map(encodeURI) }));
+const MST = { held:['hold','Đang giữ tiền'], released:['ok','Đã giải ngân'], locked:['lock','Tạm khoá · tranh chấp'], refunded:['navy','Đã hoàn tiền'] };
+const LST = { pending:['hold','Chờ duyệt'], approved:['ok','Đã đăng bán'], rejected:['lock','Bị từ chối'] };
+const thumbOf = p => p ? (p.imgs.length ? `<img src="${p.imgs[0]}" alt="">` : art(p, true)) : '';
+function requireLogin(why, then){ if (RR.session()) return true; pendingAct = then; openLogin('login', why); return false; }
+function openDrawer(view){
+  if (view !== 'cart' && !requireLogin('Đăng nhập để xem mục này.', () => openDrawer(view))) return;
+  drawerView = view; renderDrawer();
+  $('#drawer').classList.add('open'); $('#drawerBg').classList.add('open'); $('#dd') && $('#dd').classList.remove('open');
+}
+function closeDrawer(){ drawerView = null; $('#drawer').classList.remove('open'); $('#drawerBg').classList.remove('open'); }
+function renderDrawer(){
+  if (!drawerView) return;
+  const P = allP(), byId = id => P.find(p => p.id === id), s = RR.session();
+  const tabs = s ? [['cart','Giỏ hàng'],['orders','Đơn mua'],['saved','Đã lưu'],['listings','Tin đăng']] : [];
+  $('#dTabs').innerHTML = tabs.map(([k,l]) => `<button class="chip ${drawerView===k?'on':''}" data-drawer="${k}">${l}</button>`).join('');
+  let title = '', body = '', foot = '';
+  if (drawerView === 'cart') {
+    title = 'Giỏ hàng';
+    const items = RR.cart().map(byId).filter(Boolean), ok = items.filter(p => !p.soldOut && !p.hidden);
+    body = items.map(p => `<div class="di"><div class="im">${thumbOf(p)}</div><div class="gr"><div class="t">${p.name}</div>
+      <div class="p">${vnd(p.sale)}${p.orig?`<s>${vnd(p.orig)}</s>`:''}</div>
+      <div class="s">${p.soldOut||p.hidden?'<b style="color:#B42318">Vợt này vừa được bán / gỡ</b>':'📍 '+p.loc}</div>
+      <div class="ac"><button class="lnkbtn" data-rm="${p.id}">Xoá khỏi giỏ</button></div></div></div>`).join('')
+      || `<div class="emp"><b>Giỏ hàng trống</b>Thêm vợt bạn thích để thanh toán một lần.</div>`;
+    const sum = ok.reduce((a,p)=>a+p.sale,0), save = ok.reduce((a,p)=>a+saved(p),0);
+    if (ok.length) foot = `<div class="sumrow"><span>Tạm tính (${ok.length} cây)</span><b>${vnd(sum)}</b></div>${save?`<div class="sumrow" style="color:var(--ok)"><span>Tiết kiệm so với giá gốc</span><b>${vnd(save)}</b></div>`:''}
+      <button class="btn btn-p" style="width:100%;margin-top:10px" id="toCheckout">Thanh toán</button>`;
+  }
+  if (drawerView === 'orders') {
+    title = 'Đơn mua của tôi';
+    body = RR.myOrders().map(o => { const p = byId(o.productId); return `<div class="di"><div class="im">${thumbOf(p)}</div><div class="gr">
+      <div class="s">${o.id} · ${o.at}</div><div class="t">${o.item}</div><div class="p">${vnd(o.amount)}</div>
+      <div class="s"><span class="chipst ${MST[o.money][0]}">${MST[o.money][1]}</span> ${o.step}</div>
+      ${o.money==='held' ? `<div class="ac"><button class="sbtn n" data-recv="${o.id}">Đã nhận vợt · giải ngân</button><button class="sbtn x" data-disp="${o.id}">Báo vấn đề</button></div>` : ''}
+      ${o.dispute ? `<div class="s">Lý do: ${o.dispute.reason}</div>` : ''}</div></div>`; }).join('')
+      || `<div class="emp"><b>Chưa có đơn mua</b>Đơn bạn đặt sẽ hiện ở đây cùng trạng thái tiền.</div>`;
+  }
+  if (drawerView === 'saved') {
+    title = 'Vợt đã lưu';
+    const items = RR.favs().filter(k => k.startsWith('p:')).map(k => byId(+k.slice(2))).filter(Boolean);
+    body = items.map(p => `<div class="di"><div class="im">${thumbOf(p)}</div><div class="gr"><div class="t">${p.name}</div>
+      <div class="p">${vnd(p.sale)}${p.orig?`<s>${vnd(p.orig)}</s>`:''}</div>
+      <div class="ac">${p.soldOut||p.hidden?'<span class="chipst gray">Đã bán</span>':`<button class="sbtn n" data-open="${p.id}">Xem vợt</button><button class="sbtn" data-addc="${p.id}">Thêm vào giỏ</button>`}<button class="lnkbtn" data-unfav="${p.id}">Bỏ lưu</button></div></div></div>`).join('')
+      || `<div class="emp"><b>Chưa lưu vợt nào</b>Bấm ♡ trên thẻ vợt để lưu lại xem sau.</div>`;
+  }
+  if (drawerView === 'listings') {
+    title = 'Tin đăng của tôi';
+    body = RR.myListings().map(l => `<div class="di"><div class="gr"><div class="s">${l.id} · gửi ${l.sent}</div><div class="t">${l.name}</div>
+      <div class="p">${vnd(l.sale)}${l.orig?`<s>${vnd(l.orig)}</s>`:''}</div>
+      <div class="s"><span class="chipst ${LST[l.status][0]}">${LST[l.status][1]}</span> ${l.status==='rejected'&&l.reason?'Lý do: '+l.reason:''}</div></div></div>`).join('')
+      || `<div class="emp"><b>Bạn chưa đăng tin nào</b>Đăng bán vợt cũ, ReRally duyệt rồi đưa lên trang thanh lý.</div>`;
+    foot = `<button class="btn btn-p" style="width:100%" data-sell>＋ Đăng bán vợt</button>`;
+  }
+  $('#dTitle').textContent = title; $('#dBody').innerHTML = body; $('#dFoot').innerHTML = foot;
+}
+$('#drawer').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.rm) { RR.cartRemove(+d.rm); toast('Đã xoá khỏi giỏ'); }
+  if (b.id === 'toCheckout') { const ids = RR.cart().filter(id => { const p = allP().find(x=>x.id===id); return p && !p.soldOut && !p.hidden; });
+    if (!RR.session()) { closeDrawer(); pendingAct = () => openCheckout(ids); openLogin('login','Đăng nhập để thanh toán.'); } else { closeDrawer(); openCheckout(ids); } }
+  if (d.recv && confirm('Xác nhận đã nhận vợt đúng mô tả? Tiền sẽ chuyển cho người bán và không thể đảo ngược.')) { RR.confirmReceived(d.recv); toast('Đã giải ngân cho người bán. Cảm ơn bạn!'); }
+  if (d.disp) { dispId = d.disp; $('#dispForm').reset(); $('#dispModal').classList.add('open'); }
+  if (d.open) { closeDrawer(); openModal(+d.open); }
+  if (d.addc) { const p = allP().find(x=>x.id===+d.addc); addCart(p); }
+  if (d.unfav) { RR.toggleFav('p:'+d.unfav); }
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-drawer],[data-dclose],[data-sell],[data-close],#drawerBg,#cartBtn,[data-nav]'); if (!t) return;
+  if (t.dataset.drawer) openDrawer(t.dataset.drawer);
+  if (t.hasAttribute('data-dclose') || t.id === 'drawerBg') closeDrawer();
+  if (t.id === 'cartBtn') openDrawer('cart');
+  if (t.hasAttribute('data-sell')) { e.preventDefault(); openSell(); }
+  if (t.hasAttribute('data-close')) t.closest('.modal').classList.remove('open');
+  if (t.dataset.nav && t.dataset.nav !== 'sell') { e.preventDefault(); navTo(t.dataset.nav); }
+});
+['coModal','okModal','sellModal','dispModal'].forEach(id => $('#'+id).addEventListener('click', e => { if (e.target.id === id) e.target.classList.remove('open'); }));
+document.addEventListener('keydown', e => { if (e.key==='Escape') { closeDrawer(); document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open')); } });
+
+/* ---------- Thanh toán ---------- */
+function openCheckout(ids){
+  coIds = ids; const P = allP(), items = ids.map(id => P.find(p=>p.id===id)).filter(p => p && !p.soldOut);
+  if (!items.length) { toast('Không có vợt nào để thanh toán'); return; }
+  const sum = items.reduce((a,p)=>a+p.sale,0), fee = RR.SAFE_FEE * items.length;
+  $('#coItems').innerHTML = items.map(p => `<div class="di"><div class="im">${thumbOf(p)}</div><div class="gr"><div class="t">${p.name}</div><div class="p">${vnd(p.sale)}${p.orig?`<s>${vnd(p.orig)}</s>`:''}</div><div class="s">📍 ${p.addr||p.loc}</div></div></div>`).join('');
+  $('#coSum').innerHTML = `<div class="sumrow"><span>Tiền vợt</span><span>${vnd(sum)}</span></div><div class="sumrow"><span>Phí Safe Pay (${vnd(RR.SAFE_FEE)}/đơn)</span><span>${vnd(fee)}</span></div><div class="sumrow tot"><span>Tổng thanh toán</span><span>${vnd(sum+fee)}</span></div>`;
+  const s = RR.session(); $('#coForm').reset(); $('#coForm').name.value = s ? s.name : ''; $('#coErr').classList.remove('show');
+  $('#coModal').classList.add('open');
+}
+$('#coForm').addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target;
+  const r = RR.placeOrder({ ids: coIds, name: f.name.value.trim(), phone: f.phone.value.trim(), method: f.method.value, note: f.note.value.trim() });
+  if (r.error) { $('#coErr').textContent = r.error; $('#coErr').classList.add('show'); return; }
+  $('#coModal').classList.remove('open');
+  $('#okText').innerHTML = `Mã đơn <b>${r.orders.map(o=>o.id).join(', ')}</b>. Tiền đang được giữ an toàn. Khi nhận vợt đúng mô tả, vào “Đơn mua của tôi” bấm xác nhận để giải ngân cho người bán.`;
+  $('#okModal').classList.add('open');
+});
+$('#okOrders').onclick = () => { $('#okModal').classList.remove('open'); openDrawer('orders'); };
+$('#dispForm').addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target; RR.openDispute(dispId, f.reason.value + (f.more.value.trim() ? ': ' + f.more.value.trim() : ''));
+  $('#dispModal').classList.remove('open'); toast('Đã gửi. Tiền đang tạm khoá, ReRally sẽ liên hệ trong 24 giờ.');
+});
+
+/* ---------- Đăng bán ---------- */
+function openSell(){
+  if (!requireLogin('Đăng nhập để đăng bán vợt.', openSell)) return;
+  $('#sellForm').reset(); $('#sellErr').classList.remove('show'); $('#sellModal').classList.add('open'); $('#dd') && $('#dd').classList.remove('open');
+}
+$('#sellForm').addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target, num = v => v.trim()==='' ? null : +v.replace(/\D/g,'');
+  const ph = +f.photos.value;
+  const r = RR.submitListing({ name:f.name.value.trim(), brand:f.brand.value.trim(), cat:f.cat.value, orig:num(f.orig.value), sale:num(f.sale.value), cond:+f.cond.value,
+    loc:f.loc.value.trim()||'Hà Nội', spec:f.spec.value.trim(), note:f.note.value.trim(), photos:ph, verifyPhoto: ph>=6 });
+  if (r.error) { $('#sellErr').textContent = r.error; $('#sellErr').classList.add('show'); return; }
+  $('#sellModal').classList.remove('open'); toast('Đã gửi tin ' + r.listing.id + ' – chờ ReRally duyệt'); openDrawer('listings');
+});
+
+/* ---------- Điều hướng menu ---------- */
+function navTo(k){
+  document.querySelectorAll('nav.cats a').forEach(a => a.classList.toggle('on', a.dataset.nav === k));
+  state.cat.clear(); document.querySelectorAll('aside input[data-k="cat"]').forEach(i => i.checked = false);
+  if (k === 'bad' || k === 'pk') { state.cat.add(k); const cb = document.querySelector(`aside input[data-k="cat"][value="${k}"]`); if (cb) cb.checked = true; }
+  if (k === 'all') $('#clearAll').click();
+  $('#crumbCur').textContent = k === 'bad' ? 'Vợt cầu lông' : k === 'pk' ? 'Vợt pickleball' : 'Vợt cầu lông & pickleball';
+  state.page = 1; render();
+  window.scrollTo({ top: k === 'all' ? 0 : $('.layout').offsetTop - 80, behavior: 'smooth' });
+}
+document.querySelector('.search button').onclick = () => { render(); window.scrollTo({ top: $('.layout').offsetTop - 80, behavior: 'smooth' }); };
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') document.querySelector('.search button').click(); });
+
+const syncCart = () => { $('#cartN').textContent = RR.cart().length; };
+RR.onChange(() => { renderAcct(); PRODUCTS = loadProducts(); render(); syncCart(); renderDrawer(); });
+renderAcct(); syncCart();
+
+render();
+</script>
+</body>
+</html>

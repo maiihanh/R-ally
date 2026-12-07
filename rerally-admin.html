@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản trị – ReRally</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0F2A44;--navy-2:#16395C;--lime:#C8F31D;--orange:#FF7A1A;--orange-p:#F26A0A;--orange-100:#FFF1E6;--orange-700:#C2410C;
+  --bg:#F2F4F7;--ink:#0F2A44;--muted:#5B6B7D;--icon:#8494A7;--line:#E3E8EE;--strong:#CFD8E2;
+  --hold:#8A5D00;--hold-bg:#FFF3C4;--hold-dot:#F2B705;--ok:#13753A;--ok-bg:#DDF7E6;--ok-dot:#22A355;--lock:#B42318;--lock-bg:#FDE4E1;--lock-dot:#E5372B;
+  --h:'Be Vietnam Pro',system-ui,sans-serif;--b:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--b);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+[hidden]{display:none!important}
+
+/* ---------- Cổng đăng nhập ---------- */
+.gate{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 10%,#1E4B78,var(--navy) 60%)}
+.gbox{background:#fff;border-radius:22px;max-width:420px;width:100%;padding:30px}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--h);font-weight:800;font-size:22px;letter-spacing:-.02em}
+.logo img{width:34px;height:34px;display:block}
+.logo span{color:var(--orange)}
+.gbox h1{font-family:var(--h);font-size:22px;margin:18px 0 4px}
+.gbox p.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.fld input,.fld select,.fld textarea{width:100%;height:44px;border-radius:11px;border:1.5px solid #DCE3EA;padding:0 12px;font:inherit;outline:none;background:#fff}
+.fld textarea{height:80px;padding:10px 12px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--navy)}
+.err{background:var(--lock-bg);color:#7A1A12;font-size:13px;border-radius:10px;padding:9px 12px;margin-bottom:12px}
+.btn{height:44px;border-radius:11px;border:0;font-weight:700;font-size:14px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn-p{background:var(--orange);color:#fff}.btn-p:hover{background:var(--orange-p)}
+.btn-n{background:var(--navy);color:#fff}
+.btn-s{background:#fff;border:1.5px solid var(--strong)}
+.btn-ok{background:var(--ok-dot);color:#fff}
+.btn-x{background:#fff;border:1.5px solid var(--lock-dot);color:var(--lock)}
+.btn.sm{height:32px;font-size:12.5px;padding:0 10px;border-radius:9px}
+.btn.w{width:100%}
+.demo{margin-top:16px;border-top:1px dashed var(--strong);padding-top:14px;font-size:12.5px;color:var(--muted)}
+.demo .btn{margin-top:8px}
+
+/* ---------- Khung quản trị ---------- */
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--navy);color:#C9D6E3;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+aside .logo{color:#fff;padding:0 6px 6px}
+aside .tag{font-size:11px;color:var(--lime);font-weight:700;letter-spacing:.08em;padding:0 8px 18px;text-transform:uppercase}
+aside nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:500;margin-bottom:2px}
+aside nav a:hover{background:rgba(255,255,255,.07)}
+aside nav a.on{background:#fff;color:var(--navy);font-weight:700}
+aside nav a em{margin-left:auto;font-style:normal;background:var(--orange);color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 6px}
+aside nav a.on em{background:var(--navy)}
+aside .foot{margin-top:auto;font-size:12px;line-height:1.5;color:#8FA3B8;padding:8px}
+aside .foot a{color:var(--lime)}
+.top{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 26px;position:sticky;top:0;z-index:5}
+.top h1{font-family:var(--h);font-size:19px;margin:0}
+.top .sp{flex:1}
+.who{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600}
+.av{width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--navy);display:grid;place-items:center;font:800 12px var(--h);flex:none}
+.av.admin{background:var(--navy);color:var(--lime)}
+main{min-width:0}
+.content{padding:22px 26px 60px}
+
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}
+.kpi small{color:var(--muted);font-size:12.5px}
+.kpi b{display:block;font-family:var(--h);font-size:26px;margin-top:4px}
+.kpi.warn b{color:var(--orange-700)}.kpi.bad b{color:var(--lock)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.panel h3{font-family:var(--h);font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.panel h3 a{font:600 13px var(--b);color:var(--orange-700);text-decoration:none;cursor:pointer}
+.li{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.li:first-of-type{border-top:0}
+.li .grow{flex:1;min-width:0}
+.muted{color:var(--muted)}.xs{font-size:12px}
+
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.bar .sp{flex:1}
+.bar input{height:40px;border-radius:10px;border:1.5px solid #DCE3EA;padding:0 12px;font:inherit;min-width:240px;outline:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:34px;border-radius:17px;border:1px solid var(--strong);background:#fff;padding:0 13px;font-size:13px;font-weight:600}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip em{font-style:normal;opacity:.7;margin-left:4px}
+
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13.5px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;background:#F7F9FB;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.dim td{opacity:.5}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.act{white-space:nowrap;text-align:right}
+td.act .btn{margin-left:4px}
+.th{width:44px;height:44px;border-radius:9px;overflow:hidden;background:#EEF2F6;display:grid;place-items:center;flex:none}
+.th img{width:100%;height:100%;object-fit:cover}
+.th i{width:22px;height:22px;border-radius:50%}
+.pn{display:flex;gap:10px;align-items:center}
+.pn b{font-weight:600;display:block}
+.st{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%}
+.st.ok{background:var(--ok-bg);color:var(--ok)}.st.ok::before{background:var(--ok-dot)}
+.st.hold{background:var(--hold-bg);color:var(--hold)}.st.hold::before{background:var(--hold-dot)}
+.st.lock{background:var(--lock-bg);color:var(--lock)}.st.lock::before{background:var(--lock-dot)}
+.st.gray{background:#EEF2F6;color:var(--muted)}.st.gray::before{background:var(--icon)}
+.st.navy{background:#E4EEF8;color:var(--navy)}.st.navy::before{background:var(--navy)}
+.disc{color:#E5372B;font-weight:700}
+s{color:var(--icon)}
+.real{font-size:10.5px;font-weight:700;background:var(--lime);color:var(--navy);padding:1px 6px;border-radius:5px;margin-left:6px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.lc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.lc h4{margin:0;font-family:var(--h);font-size:15.5px}
+.lc .meta{font-size:12.5px;color:var(--muted)}
+.lc .pr{display:flex;gap:8px;align-items:baseline}
+.lc .pr b{font-family:var(--h);font-size:18px;color:#E5372B}
+.risk{background:var(--hold-bg);color:#5C4100;font-size:12.5px;border-radius:9px;padding:8px 10px}
+.chk{display:flex;gap:12px;font-size:12.5px;flex-wrap:wrap}
+.chk span::before{content:"✓ ";color:var(--ok-dot);font-weight:700}
+.chk span.no::before{content:"✕ ";color:var(--lock-dot)}
+.lc .acts{display:flex;gap:8px;margin-top:4px}
+.lc .acts .btn{flex:1}
+.reason{font-size:12.5px;color:var(--lock);background:var(--lock-bg);border-radius:8px;padding:6px 9px}
+
+.dispute td{background:#FFF9F8}
+.dbox{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:13px}
+.dbox div{background:#fff;border:1px solid #F5D2CE;border-radius:10px;padding:9px 11px}
+.dbox small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:2px}
+
+.modal{position:fixed;inset:0;background:rgba(15,42,68,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.open{display:flex}
+.mbox{background:#fff;border-radius:18px;max-width:560px;width:100%;padding:22px;max-height:92vh;overflow:auto}
+.mbox h3{font-family:var(--h);margin:0 0 14px;font-size:19px}
+.mbox .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.mbox .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.hint{font-size:12px;color:var(--muted);margin:-6px 0 12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:1100px){ .kpis{grid-template-columns:repeat(3,1fr)} .grid2{grid-template-columns:1fr} }
+@media (max-width:820px){
+  .app{grid-template-columns:1fr} aside{position:static;height:auto} aside nav{display:flex;flex-wrap:wrap;gap:4px} aside .foot{display:none}
+  .content{padding:16px} .top{padding:0 16px} .kpis{grid-template-columns:repeat(2,1fr)} .dbox{grid-template-columns:1fr}
+  table{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Cổng đăng nhập (chỉ admin) ===== -->
+<section class="gate" id="gate" hidden>
+  <div class="gbox">
+    <div class="logo"><img src="assets/logo.svg" alt=""><b style="font-weight:inherit">Re<span>Rally</span></b></div>
+    <h1>Đăng nhập quản trị</h1>
+    <p class="sub">Chỉ tài khoản có quyền <b>Admin</b> mới vào được trang này.</p>
+    <div class="err" id="gErr" hidden></div>
+    <form id="gForm">
+      <label class="fld"><span>Email hoặc số điện thoại</span><input name="contact" autocomplete="username" required></label>
+      <label class="fld"><span>Mật khẩu</span><input name="pass" type="password" autocomplete="current-password" required></label>
+      <button class="btn btn-n w">Đăng nhập</button>
+    </form>
+    <div class="demo">Bản demo: tài khoản mẫu nằm trong <code>data/admin-demo.js</code>.
+      <button class="btn btn-s w" id="gQuick">Vào nhanh với tài khoản Admin demo</button>
+      <a href="rerally-thanh-ly.html" class="btn w" style="text-decoration:none;color:var(--muted)">← Về trang thanh lý</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Trang quản trị ===== -->
+<div class="app" id="app" hidden>
+  <aside>
+    <div class="logo"><img src="assets/logo.svg" alt=""><b style="font-weight:inherit">Re<span>Rally</span></b></div>
+    <div class="tag">Quản trị</div>
+    <nav id="nav">
+      <a href="#tong-quan" data-r="tong-quan">📊 Tổng quan</a>
+      <a href="#vot" data-r="vot">🏸 Vợt thanh lý <em id="nP"></em></a>
+      <a href="#duyet-tin" data-r="duyet-tin">📝 Duyệt tin <em id="nL"></em></a>
+      <a href="#don-hang" data-r="don-hang">🧾 Đơn hàng &amp; tranh chấp <em id="nO"></em></a>
+      <a href="#nguoi-dung" data-r="nguoi-dung">👥 Người dùng</a>
+    </nav>
+    <div class="foot">Thay đổi được lưu trên trình duyệt này và hiện ngay ở <a href="rerally-thanh-ly.html" target="_blank">trang thanh lý</a> và prototype.<br><br>
+      <button class="btn sm btn-s" id="reset" style="color:var(--navy)">Đặt lại dữ liệu demo</button></div>
+  </aside>
+  <main>
+    <div class="top">
+      <h1 id="title">Tổng quan</h1><span class="sp"></span>
+      <a class="btn sm btn-s" href="rerally-thanh-ly.html" target="_blank" style="text-decoration:none">Xem trang thanh lý ↗</a>
+      <div class="who"><span class="av admin" id="meAv"></span><span id="meName"></span></div>
+      <button class="btn sm btn-s" id="logout">Đăng xuất</button>
+    </div>
+    <div class="content" id="view"></div>
+  </main>
+</div>
+
+<!-- Sửa / thêm vợt -->
+<div class="modal" id="pm"><div class="mbox">
+  <h3 id="pmT">Sửa vợt</h3>
+  <div class="err" id="pmErr" hidden></div>
+  <form id="pf">
+    <label class="fld"><span>Tên vợt</span><input name="name" required></label>
+    <div class="g2">
+      <label class="fld"><span>Thương hiệu</span><input name="brand" required></label>
+      <label class="fld"><span>Loại</span><select name="cat"><option value="pk">Vợt pickleball</option><option value="bad">Vợt cầu lông</option></select></label>
+      <label class="fld"><span>Giá gốc (đ) – để trống nếu chưa có</span><input name="orig" inputmode="numeric"></label>
+      <label class="fld"><span>Giá thanh lý (đ)</span><input name="sale" inputmode="numeric" required></label>
+      <label class="fld"><span>Độ mới (%)</span><input name="cond" type="number" min="1" max="100" required></label>
+      <label class="fld"><span>Khu vực</span><input name="loc"></label>
+    </div>
+    <label class="fld"><span>Thông số</span><input name="spec"></label>
+    <label class="fld"><span>Mô tả thực tế</span><textarea name="note"></textarea></label>
+    <p class="hint">Ảnh: chép file vào thư mục <code>assets/</code> rồi thêm vào <code>data/thanh-ly.js</code>.</p>
+    <div class="acts"><button type="button" class="btn btn-s" data-close>Huỷ</button><button class="btn btn-p">Lưu</button></div>
+  </form>
+</div></div>
+
+<!-- Lý do từ chối -->
+<div class="modal" id="rm"><div class="mbox" style="max-width:440px">
+  <h3>Từ chối tin đăng</h3>
+  <form id="rf">
+    <label class="fld"><span>Lý do (người bán sẽ thấy)</span><textarea name="reason" required>Thiếu ảnh xác minh có mã tin và ngày chụp.</textarea></label>
+    <div class="acts"><button type="button" class="btn btn-s" data-close>Huỷ</button><button class="btn btn-x">Từ chối tin</button></div>
+  </form>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data/thanh-ly.js"></script>
+<script src="data/admin-demo.js"></script>
+<script src="data/store.js"></script>
+<script>if(typeof RR==="undefined"){addEventListener("DOMContentLoaded",function(){document.body.insertAdjacentHTML("afterbegin","<div style=\"position:fixed;inset:0;z-index:99999;background:#F4F6F9;display:flex;align-items:center;justify-content:center;padding:24px;font:15px/1.6 system-ui,sans-serif;color:#0F2A44\"><div style=\"max-width:520px;background:#fff;border-radius:16px;padding:28px;box-shadow:0 8px 30px rgba(15,42,68,.12)\"><h2 style=\"margin:0 0 10px\">Chưa tải được dữ liệu ReRally</h2><p style=\"margin:0 0 10px\">Không tìm thấy thư mục <b>data/</b> cạnh file này. Thường là do bạn mở file HTML <b>trực tiếp bên trong file .zip</b>.</p><p style=\"margin:0\">Cách sửa: chuột phải file .zip → <b>Extract All… (Giải nén tất cả)</b>, rồi mở file HTML trong thư mục vừa giải nén. Giữ nguyên các thư mục <b>data/</b> và <b>assets/</b> cạnh file HTML.</p></div></div>")})}</script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const vnd = n => n == null || n === '' ? '—' : Number(n).toLocaleString('vi-VN') + 'đ';
+const pct = p => p.orig ? Math.round((1 - p.sale / p.orig) * 100) : 0;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const MONEY = { held: ['hold', 'Đang giữ'], released: ['ok', 'Đã giải ngân'], locked: ['lock', 'Tạm khoá'], refunded: ['navy', 'Đã hoàn tiền'] };
+const CAT = { pk: 'Pickleball', bad: 'Cầu lông' };
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 2200); }
+const ui = { pf: 'all', lf: 'pending', of: 'all', q: '' };
+
+/* ---------- Cổng đăng nhập ---------- */
+function guard() {
+  const s = RR.session(), ok = s && s.role === 'admin';
+  $('#gate').hidden = ok; $('#app').hidden = !ok;
+  if (s && !ok) { $('#gErr').hidden = false; $('#gErr').textContent = `Tài khoản “${s.name}” là User, không có quyền quản trị. Đăng nhập bằng tài khoản Admin.`; }
+  if (ok) { $('#meName').textContent = s.name; $('#meAv').textContent = RR.initials(s.name); route(); }
+}
+$('#gForm').addEventListener('submit', e => {
+  e.preventDefault(); const f = new FormData(e.target), r = RR.login(f.get('contact'), f.get('pass'));
+  if (r.error) { $('#gErr').hidden = false; $('#gErr').textContent = r.error; }
+});
+$('#gQuick').onclick = () => RR.quickLogin('admin');
+$('#logout').onclick = () => { RR.logout(); $('#gErr').hidden = true; };
+$('#reset').onclick = () => { if (confirm('Xoá mọi thay đổi demo (giá đã sửa, tin đã duyệt, user bị khoá, đơn đã xử lý)?')) { RR.resetDemo(); toast('Đã đặt lại dữ liệu demo'); } };
+
+/* ---------- Điều hướng ---------- */
+const TITLES = { 'tong-quan': 'Tổng quan', vot: 'Vợt thanh lý', 'duyet-tin': 'Duyệt tin đăng', 'don-hang': 'Đơn hàng & tranh chấp', 'nguoi-dung': 'Người dùng' };
+function route() {
+  if ($('#app').hidden) return;
+  const r = TITLES[location.hash.slice(1)] ? location.hash.slice(1) : 'tong-quan';
+  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === r));
+  $('#title').textContent = TITLES[r];
+  const P = RR.products({ all: true }), L = RR.listings(), O = RR.orders();
+  $('#nP').textContent = P.filter(p => !p.hidden && !p.soldOut).length;
+  const pend = L.filter(l => l.status === 'pending').length; $('#nL').textContent = pend || ''; $('#nL').hidden = !pend;
+  const disp = O.filter(o => o.money === 'locked').length; $('#nO').textContent = disp || ''; $('#nO').hidden = !disp;
+  $('#view').innerHTML = ({ 'tong-quan': vOverview, vot: vProducts, 'duyet-tin': vListings, 'don-hang': vOrders, 'nguoi-dung': vUsers })[r]();
+}
+addEventListener('hashchange', route);
+RR.onChange(guard);
+
+/* ---------- Tổng quan ---------- */
+function vOverview() {
+  const P = RR.products({ all: true }), L = RR.listings(), O = RR.orders(), U = RR.users();
+  const live = P.filter(p => !p.hidden && !p.soldOut), pend = L.filter(l => l.status === 'pending'), disp = O.filter(o => o.money === 'locked');
+  const heldSum = O.filter(o => o.money === 'held' || o.money === 'locked').reduce((a, o) => a + o.amount, 0);
+  return `<div class="kpis">
+    <div class="kpi" onclick="location.hash='vot'"><small>Vợt đang bán</small><b>${live.length}</b></div>
+    <div class="kpi warn" onclick="location.hash='duyet-tin'"><small>Tin chờ duyệt</small><b>${pend.length}</b></div>
+    <div class="kpi bad" onclick="location.hash='don-hang'"><small>Tranh chấp đang mở</small><b>${disp.length}</b></div>
+    <div class="kpi" onclick="location.hash='don-hang'"><small>Tiền đang giữ (Safe Pay)</small><b style="font-size:21px">${vnd(heldSum)}</b></div>
+    <div class="kpi" onclick="location.hash='nguoi-dung'"><small>Người dùng · bị khoá</small><b>${U.length} · <span style="color:var(--lock)">${U.filter(u => u.locked).length}</span></b></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>Tin chờ duyệt <a onclick="location.hash='duyet-tin'">Xem tất cả →</a></h3>
+      ${pend.slice(0, 4).map(l => `<div class="li"><div class="grow"><b>${esc(l.name)}</b><div class="xs muted">${esc(RR.user(l.seller).name)} · ${l.sent}</div></div>${l.risk ? '<span class="st hold">Cần xem kỹ</span>' : ''}<b class="disc">${vnd(l.sale)}</b></div>`).join('') || '<div class="muted">Không còn tin chờ duyệt 🎉</div>'}</div>
+    <div class="panel"><h3>Tranh chấp đang mở <a onclick="location.hash='don-hang'">Xử lý →</a></h3>
+      ${disp.map(o => `<div class="li"><div class="grow"><b>${o.id} · ${esc(o.item)}</b><div class="xs muted">${esc(o.dispute.reason)}</div></div><span class="st lock">${vnd(o.amount)}</span></div>`).join('') || '<div class="muted">Không có tranh chấp nào</div>'}</div>
+  </div>`;
+}
+
+/* ---------- Vợt thanh lý ---------- */
+function thumb(p) { return `<span class="th">${p.imgs && p.imgs.length ? `<img src="${encodeURI(p.imgs[0])}" alt="">` : `<i style="background:${p.color || '#0F2A44'}"></i>`}</span>`; }
+function vProducts() {
+  const P = RR.products({ all: true });
+  const cnt = f => P.filter(f).length;
+  const F = { all: () => true, live: p => !p.hidden && !p.soldOut, sold: p => p.soldOut, hidden: p => p.hidden, real: p => p.real };
+  const q = ui.q.toLowerCase();
+  const list = P.filter(F[ui.pf]).filter(p => !q || (p.name + ' ' + p.brand).toLowerCase().includes(q));
+  return `<div class="bar">
+    <div class="chips">${[['all', 'Tất cả'], ['live', 'Đang bán'], ['sold', 'Đã bán'], ['hidden', 'Đang ẩn'], ['real', 'Hàng thật']].map(([k, l]) => `<button class="chip ${ui.pf === k ? 'on' : ''}" data-pf="${k}">${l}<em>${cnt(F[k])}</em></button>`).join('')}</div>
+    <span class="sp"></span><input id="pq" placeholder="Tìm tên, hãng…" value="${esc(ui.q)}"><button class="btn btn-p" data-new>＋ Thêm vợt</button></div>
+  <table><thead><tr><th>Vợt</th><th>Loại</th><th style="text-align:right">Giá gốc</th><th style="text-align:right">Thanh lý</th><th>Giảm</th><th>Độ mới</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+  ${list.map(p => `<tr class="${p.hidden ? 'dim' : ''}">
+    <td><div class="pn">${thumb(p)}<div><b>${esc(p.name)}${p.real ? '<span class="real">THẬT</span>' : ''}</b><span class="xs muted">${esc(p.brand)} · ${esc(p.loc)}${p.fromListing ? ' · từ tin ' + p.fromListing : ''}</span></div></div></td>
+    <td>${CAT[p.cat]}</td><td class="num">${p.orig ? `<s>${vnd(p.orig)}</s>` : '<span class="muted">chưa có</span>'}</td><td class="num"><b>${vnd(p.sale)}</b></td>
+    <td>${pct(p) ? `<span class="disc">-${pct(p)}%</span>` : '—'}</td><td>${p.cond}%</td>
+    <td>${p.hidden ? '<span class="st gray">Đang ẩn</span>' : p.soldOut ? '<span class="st navy">Đã bán</span>' : '<span class="st ok">Đang bán</span>'}</td>
+    <td class="act"><button class="btn sm btn-s" data-edit="${p.id}">Sửa</button>
+      <button class="btn sm btn-s" data-sold="${p.id}">${p.soldOut ? 'Bán lại' : 'Đã bán'}</button>
+      <button class="btn sm btn-s" data-hide="${p.id}">${p.hidden ? 'Hiện' : 'Ẩn'}</button></td></tr>`).join('') || '<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">Không có vợt phù hợp</td></tr>'}
+  </tbody></table>`;
+}
+let editing = null;
+function openEdit(id) {
+  editing = id; const p = id ? RR.products({ all: true }).find(x => x.id === id) : { cat: 'pk', cond: 90, loc: 'Hà Nội' };
+  $('#pmT').textContent = id ? 'Sửa vợt #' + id : 'Thêm vợt thanh lý';
+  const f = $('#pf'); ['name', 'brand', 'cat', 'orig', 'sale', 'cond', 'loc', 'spec', 'note'].forEach(k => f[k].value = p[k] ?? '');
+  $('#pmErr').hidden = true; $('#pm').classList.add('open'); f.name.focus();
+}
+$('#pf').addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target, num = v => v.trim() === '' ? null : +v.replace(/\D/g, '');
+  const d = { name: f.name.value.trim(), brand: f.brand.value.trim(), cat: f.cat.value, orig: num(f.orig.value), sale: num(f.sale.value), cond: +f.cond.value, loc: f.loc.value.trim() || 'Hà Nội', spec: f.spec.value.trim(), note: f.note.value.trim() };
+  const err = !d.sale ? 'Nhập giá thanh lý.' : d.orig != null && d.orig <= d.sale ? 'Giá gốc phải cao hơn giá thanh lý (hoặc để trống).' : d.cond < 1 || d.cond > 100 ? 'Độ mới từ 1 đến 100%.' : '';
+  if (err) { $('#pmErr').hidden = false; $('#pmErr').textContent = err; return; }
+  if (editing) { RR.saveProduct(editing, d); toast('Đã lưu ' + d.name); } else { RR.addProduct(d); toast('Đã thêm ' + d.name); }
+  $('#pm').classList.remove('open');
+});
+
+/* ---------- Duyệt tin ---------- */
+function vListings() {
+  const L = RR.listings(), cnt = s => L.filter(l => l.status === s).length;
+  const list = L.filter(l => l.status === ui.lf);
+  return `<div class="bar"><div class="chips">${[['pending', 'Chờ duyệt'], ['approved', 'Đã duyệt'], ['rejected', 'Đã từ chối']].map(([k, l]) => `<button class="chip ${ui.lf === k ? 'on' : ''}" data-lf="${k}">${l}<em>${cnt(k)}</em></button>`).join('')}</div></div>
+  <div class="cards">${list.map(l => `<div class="lc">
+    <div class="meta">${l.id} · ${CAT[l.cat]} · gửi ${l.sent}</div>
+    <h4>${esc(l.name)}</h4>
+    <div class="pr"><b>${vnd(l.sale)}</b>${l.orig ? `<s>${vnd(l.orig)}</s><span class="disc">-${pct(l)}%</span>` : '<span class="muted xs">chưa có giá gốc</span>'}</div>
+    <div class="meta">Người bán: <b style="color:var(--ink)">${esc(RR.user(l.seller).name)}</b> · ${esc(l.loc)} · độ mới ${l.cond}%</div>
+    <div class="chk"><span class="${l.photos >= 6 ? '' : 'no'}">${l.photos}/6 ảnh</span><span class="${l.verifyPhoto ? '' : 'no'}">Ảnh xác minh</span><span>Checklist</span></div>
+    <div class="meta">“${esc(l.note)}”</div>
+    ${l.risk ? `<div class="risk">⚠ ${esc(l.risk)}</div>` : ''}
+    ${l.status === 'rejected' && l.reason ? `<div class="reason">Lý do từ chối: ${esc(l.reason)}</div>` : ''}
+    <div class="acts">${l.status === 'pending'
+      ? `<button class="btn btn-x" data-reject="${l.id}">Từ chối</button><button class="btn btn-ok" data-approve="${l.id}">Duyệt · đăng bán</button>`
+      : l.status === 'approved' ? `<span class="st ok">Đã đăng lên trang thanh lý</span><span style="flex:1"></span><button class="btn sm btn-s" data-reject="${l.id}">Gỡ tin</button>`
+      : `<span class="st lock">Đã từ chối</span><span style="flex:1"></span><button class="btn sm btn-s" data-approve="${l.id}">Duyệt lại</button>`}</div>
+  </div>`).join('') || '<div class="panel muted">Không có tin nào ở mục này.</div>'}</div>`;
+}
+let rejecting = null;
+$('#rf').addEventListener('submit', e => { e.preventDefault(); RR.setListing(rejecting, 'rejected', e.target.reason.value.trim()); $('#rm').classList.remove('open'); toast('Đã từ chối tin ' + rejecting); });
+
+/* ---------- Đơn hàng ---------- */
+function vOrders() {
+  const O = RR.orders(), cnt = k => O.filter(o => k === 'all' || o.money === k).length;
+  const list = O.filter(o => ui.of === 'all' || o.money === ui.of);
+  return `<div class="bar"><div class="chips">${[['all', 'Tất cả'], ['locked', 'Tranh chấp'], ['held', 'Đang giữ tiền'], ['released', 'Đã giải ngân'], ['refunded', 'Đã hoàn tiền']].map(([k, l]) => `<button class="chip ${ui.of === k ? 'on' : ''}" data-of="${k}">${l}<em>${cnt(k)}</em></button>`).join('')}</div></div>
+  <table><thead><tr><th>Mã đơn</th><th>Vợt</th><th>Người mua</th><th>Người bán</th><th style="text-align:right">Số tiền</th><th>Tiền</th><th>Bước</th><th>Ngày</th></tr></thead><tbody>
+  ${list.map(o => `<tr class="${o.money === 'locked' ? 'dispute' : ''}"><td><b>${o.id}</b></td><td>${esc(o.item)}</td><td>${esc(RR.user(o.buyer).name)}</td><td>${esc(RR.user(o.seller).name)}</td>
+    <td class="num"><b>${vnd(o.amount)}</b></td><td><span class="st ${MONEY[o.money][0]}">${MONEY[o.money][1]}</span></td><td>${esc(o.step)}</td><td class="xs muted">${o.at}</td></tr>
+    ${o.money === 'locked' ? `<tr class="dispute"><td colspan="8"><div class="dbox">
+      <div><small>Lý do người mua</small>${esc(o.dispute.reason)}</div><div><small>Bằng chứng</small>${esc(o.dispute.evidence)}</div><div><small>Người bán</small>${esc(o.dispute.sellerReply)}</div></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn sm btn-s" data-release="${o.id}">Giải ngân cho người bán</button><button class="btn sm btn-n" data-refund="${o.id}">Hoàn tiền cho người mua</button></div></td></tr>` : ''}`).join('') || '<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">Không có đơn</td></tr>'}
+  </tbody></table>`;
+}
+
+/* ---------- Người dùng ---------- */
+function vUsers() {
+  const U = RR.users(), me = RR.session();
+  return `<table><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Liên hệ</th><th>Khu vực</th><th>Tham gia</th><th>Ghi chú</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+  ${U.map(u => `<tr class="${u.locked ? 'dim' : ''}"><td><div class="pn"><span class="av ${u.role === 'admin' ? 'admin' : ''}">${RR.initials(u.name)}</span><b>${esc(u.name)}</b></div></td>
+    <td>${u.role === 'admin' ? '<span class="st navy">Admin</span>' : '<span class="st gray">User</span>'}</td><td>${esc(u.contact)}</td><td>${esc(u.area)}</td><td>${esc(u.joined)}</td>
+    <td class="xs">${u.flagged ? `<span style="color:var(--lock)">⚠ ${esc(u.flagged)}</span>` : ''}</td>
+    <td>${u.locked ? '<span class="st lock">Đã khoá</span>' : '<span class="st ok">Hoạt động</span>'}</td>
+    <td class="act">${u.id === me.id || u.role === 'admin' ? '<span class="xs muted">—</span>' : `<button class="btn sm ${u.locked ? 'btn-s' : 'btn-x'}" data-lock="${u.id}">${u.locked ? 'Mở khoá' : 'Khoá'}</button>`}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+/* ---------- Sự kiện chung ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.close !== undefined) b.closest('.modal').classList.remove('open');
+  if (d.pf) { ui.pf = d.pf; route(); }
+  if (d.lf) { ui.lf = d.lf; route(); }
+  if (d.of) { ui.of = d.of; route(); }
+  if (d.new !== undefined) openEdit(null);
+  if (d.edit) openEdit(+d.edit);
+  if (d.sold) { const p = RR.products({ all: true }).find(x => x.id === +d.sold); RR.saveProduct(p.id, { soldOut: !p.soldOut }); toast(p.soldOut ? 'Đã mở bán lại' : 'Đã đánh dấu đã bán'); }
+  if (d.hide) { const p = RR.products({ all: true }).find(x => x.id === +d.hide); RR.saveProduct(p.id, { hidden: !p.hidden }); toast(p.hidden ? 'Đã hiện lại trên trang thanh lý' : 'Đã ẩn khỏi trang thanh lý'); }
+  if (d.approve) { RR.setListing(d.approve, 'approved'); toast('Đã duyệt – tin đã lên trang thanh lý'); }
+  if (d.reject) { rejecting = d.reject; $('#rm').classList.add('open'); }
+  if (d.refund && confirm(`Hoàn ${d.refund}: trả tiền cho người mua? Không thể đảo ngược.`)) { RR.resolveOrder(d.refund, 'refund'); toast('Đã hoàn tiền cho người mua'); }
+  if (d.release && confirm(`Giải ngân ${d.release} cho người bán? Không thể đảo ngược.`)) { RR.resolveOrder(d.release, 'release'); toast('Đã giải ngân cho người bán'); }
+  if (d.lock) { const u = RR.users().find(x => x.id === d.lock); RR.setLock(u.id, !u.locked); toast((u.locked ? 'Đã mở khoá ' : 'Đã khoá ') + u.name); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'pq') { ui.q = e.target.value; const pos = e.target.selectionStart; route(); const i = $('#pq'); i.focus(); i.setSelectionRange(pos, pos); } });
+$$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.modal.open').forEach(m => m.classList.remove('open')); });
+
+guard();
+</script>
+</body>
+</html>

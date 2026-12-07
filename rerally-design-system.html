@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReRally – Design System v1.0</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ================= TOKENS (khớp với bảng thông số bên dưới) ================= */
+:root{
+  /* Primitives */
+  --navy-900:#0F2A44;--navy-700:#1C3D5E;--navy-100:#E4EEF8;
+  --lime-500:#C8F31D;--lime-100:#F5F9E2;
+  --orange-500:#FF7A1A;--orange-600:#F26A0A;--orange-700:#C2410C;--orange-100:#FFF1E6;
+  --n-0:#FFFFFF;--n-50:#F2F4F7;--n-100:#E3E8EE;--n-200:#CFD8E2;--n-400:#8494A7;--n-500:#7A8899;--n-600:#5B6B7D;
+  --yellow-100:#FFF3C4;--yellow-500:#F2B705;--yellow-800:#8A5D00;
+  --green-100:#DDF7E6;--green-500:#22A355;--green-800:#13753A;
+  --red-100:#FDE4E1;--red-500:#E5372B;--red-800:#B42318;
+  --blue-100:#D7E6F7;--peach-100:#FFE2CC;--brown-800:#8A3A00;
+  /* Typography */
+  --h:'Be Vietnam Pro',system-ui,sans-serif;--b:'Inter',system-ui,sans-serif;
+  /* Elevation */
+  --e1:0 1px 2px rgba(15,42,68,.06),0 1px 3px rgba(15,42,68,.08);
+  --e2:0 4px 12px rgba(15,42,68,.12);
+  --e3:0 12px 32px rgba(15,42,68,.20);
+  --cta:0 6px 16px rgba(255,122,26,.28);
+}
+*{box-sizing:border-box}
+p{margin:0}
+body{margin:0;background:#E9EDF2;font-family:var(--b);color:var(--navy-900);-webkit-font-smoothing:antialiased}
+.top{position:sticky;top:0;z-index:20;background:var(--navy-900);color:#fff;display:flex;align-items:center;gap:24px;padding:0 32px;height:60px}
+.top .lg{display:flex;align-items:center;gap:10px;font:800 18px var(--h)}
+.top .lg svg{width:34px;height:34px}
+.top nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.top nav a{color:#DCE6F0;text-decoration:none;font-size:13px;padding:7px 12px;border-radius:8px}
+.top nav a:hover{background:var(--navy-700);color:#fff}
+.wrap{max-width:1320px;margin:0 auto;padding:32px}
+
+/* Board = khung để chụp hình báo cáo */
+.board{background:#fff;border-radius:24px;padding:40px;margin-bottom:40px;box-shadow:var(--e1)}
+.board-h{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:1px solid var(--n-100);padding-bottom:20px;margin-bottom:28px}
+.fig-no{font:600 12px var(--b);color:var(--n-600);letter-spacing:.1em;text-transform:uppercase}
+.board-h h2{font:700 30px/1.25 var(--h);margin:6px 0 0}
+.board-h .meta{text-align:right;font-size:13px;color:var(--n-600);line-height:1.6}
+.board-h .meta b{color:var(--navy-900)}
+.blk{margin-top:34px}
+.blk:first-of-type{margin-top:0}
+.blk-t{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.blk-t h3{font:700 18px/26px var(--h);margin:0}
+.blk-t span{font-size:13px;color:var(--n-600)}
+.cols{display:grid;gap:28px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.tile{background:var(--n-50);border-radius:16px;padding:20px}
+.tile-t{font:600 12px var(--b);color:var(--n-600);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.lbl{font:500 11px/14px ui-monospace,Consolas,monospace;color:var(--n-600);margin-top:8px}
+.lbl b{color:var(--navy-900);font-weight:600}
+.vrow{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end}
+.vcell{display:flex;flex-direction:column;align-items:flex-start}
+
+/* Swatch */
+.swg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.sw{border-radius:14px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--n-100)}
+.sw .chip-c{height:84px;display:flex;align-items:flex-end;justify-content:space-between;padding:10px 12px;font:700 22px var(--h)}
+.sw .chip-c small{font:600 11px var(--b)}
+.sw .meta{padding:8px 12px 10px;font-size:12px;line-height:1.4}
+.sw .meta b{display:block;font:600 12px ui-monospace,Consolas,monospace}
+.sw .meta span{color:var(--n-600);font-family:ui-monospace,Consolas,monospace}
+.rule{display:flex;gap:16px;align-items:stretch;margin-top:16px}
+.rule>div{flex:1;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.5}
+.rule .big{font:700 20px var(--h)}
+.ok-tag,.no-tag,.mid-tag{display:inline-flex;align-items:center;gap:4px;font:700 11px var(--b);padding:3px 8px;border-radius:6px;width:max-content}
+.ok-tag{background:var(--green-100);color:var(--green-800)}
+.no-tag{background:var(--red-100);color:var(--red-800)}
+.mid-tag{background:var(--yellow-100);color:var(--yellow-800)}
+
+/* Type specimen */
+.ty{display:grid;grid-template-columns:150px 1fr 220px;gap:20px;align-items:baseline;padding:14px 0;border-top:1px solid var(--n-100)}
+.ty:first-child{border-top:0}
+.ty .nm{font:600 13px var(--b)}
+.ty .sp{font:400 12px/1.5 ui-monospace,Consolas,monospace;color:var(--n-600)}
+
+/* Spacing / radius / shadow */
+.spc{display:flex;align-items:center;gap:12px;margin-bottom:8px;font:12px ui-monospace,Consolas,monospace;color:var(--n-600)}
+.spc i{display:block;height:16px;background:var(--orange-500);border-radius:3px;opacity:.85}
+.spc b{width:70px;color:var(--navy-900)}
+.rad{display:flex;gap:14px;flex-wrap:wrap}
+.rad div{width:76px;height:76px;background:var(--navy-100);border:2px solid var(--navy-900);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font:11px ui-monospace,Consolas,monospace}
+.shd{display:flex;gap:20px;flex-wrap:wrap}
+.shd div{width:130px;height:86px;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-direction:column;font:600 12px var(--b);gap:2px}
+.shd small{font:400 11px ui-monospace,Consolas,monospace;color:var(--n-600)}
+
+/* ================= COMPONENTS (dùng lại ở prototype) ================= */
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Money chip */
+.money{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font:600 13px/16px var(--b);white-space:nowrap}
+.money::before{content:"";width:8px;height:8px;border-radius:50%}
+.money.s{height:22px;padding:0 8px;gap:4px;font-size:12px}
+.money.s::before{width:6px;height:6px}
+.money.hold{background:var(--yellow-100);color:var(--yellow-800)}.money.hold::before{background:var(--yellow-500)}
+.money.ok{background:var(--green-100);color:var(--green-800)}.money.ok::before{background:var(--green-500)}
+.money.lock{background:var(--red-100);color:var(--red-800)}.money.lock::before{background:var(--red-500)}
+/* Progress */
+.prog{display:grid;grid-template-columns:repeat(5,1fr);width:358px}
+.ps{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.ps .ln{display:flex;align-items:center;width:100%}
+.ps .ln i{flex:1;height:3px;background:var(--n-100)}
+.ps:first-child .ln i:first-child,.ps:last-child .ln i:last-child{visibility:hidden}
+.pd{width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--n-200);display:grid;place-items:center;font:700 11px var(--h);color:var(--n-600);flex:none}
+.pd svg{width:12px;height:12px;stroke-width:3.2}
+.ps.done .pd{background:var(--navy-900);border-color:var(--navy-900);color:var(--lime-500)}
+.ps.done .ln i,.ps.cur .ln i:first-child{background:var(--navy-900)}
+.ps.cur .pd{border-color:var(--yellow-500);background:var(--yellow-100);color:var(--yellow-800);box-shadow:0 0 0 4px rgba(242,183,5,.22)}
+.prog.lock .ps.cur .pd{border-color:var(--red-500);background:var(--red-100);color:var(--red-800);box-shadow:0 0 0 4px rgba(229,55,43,.18)}
+.prog.lock .ps.cur .pl{color:var(--red-800)}
+.prog.ok .ps.done .pd{background:var(--green-500);border-color:var(--green-500);color:#fff}
+.prog.ok .ps .ln i{background:var(--green-500)}
+.pl{font:400 11px/14px var(--b);color:var(--n-600);padding:0 2px}
+.ps.cur .pl{color:var(--navy-900);font-weight:600}
+/* Grade & verified */
+.gr{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;font:800 15px var(--h)}
+.gr.s{width:22px;height:22px;border-radius:6px;font-size:12px}
+.gr.lb{width:auto;padding:0 10px;font-size:13px}
+.gr.A{background:var(--lime-500);color:var(--navy-900)}
+.gr.B{background:var(--blue-100);color:var(--navy-900)}
+.gr.C{background:var(--peach-100);color:var(--brown-800)}
+.vfd{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px 0 6px;border-radius:6px;background:var(--navy-900);color:#fff;font:600 12px var(--b)}
+.vfd svg{width:14px;height:14px;color:var(--lime-500);stroke-width:3}
+.vfd.soft{background:var(--navy-100);color:var(--navy-900)}
+.vfd.soft svg{color:var(--navy-900)}
+/* Product card */
+.pc{background:#fff;border-radius:16px;overflow:hidden;width:173px;box-shadow:var(--e1)}
+.pimg{height:150px;display:grid;place-items:center;position:relative}
+.pimg>svg{width:110px;height:110px}
+.t1{background:linear-gradient(160deg,#E9F0F7,#D5E1ED)}.t2{background:linear-gradient(160deg,#F5F9E2,#E3EEBC)}.t3{background:linear-gradient(160deg,#FFF1E6,#FFDFC6)}
+.pimg .gr{position:absolute;top:10px;left:10px}
+.pimg .vfd{position:absolute;bottom:10px;left:10px}
+.sp{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;background:var(--navy-900);display:grid;place-items:center}
+.sp svg{width:18px;height:18px}
+.pc .info{padding:12px;display:flex;flex-direction:column;gap:4px}
+.pc .nm{font:400 13px/20px var(--b);height:40px;overflow:hidden}
+.pc .pr{font:700 16px/24px var(--h)}
+.loc{font:400 12px/16px var(--b);color:var(--n-600);display:flex;gap:4px;align-items:center}
+.loc .i{width:14px;height:14px}
+.pc.list{width:358px;display:flex;gap:12px;padding:10px}
+.pc.list .pimg{width:104px;height:104px;border-radius:12px;flex:none}
+.pc.list .pimg>svg{width:80px;height:80px}
+.pc.list .info{padding:2px 0}
+.pc.list .gr{top:6px;left:6px}
+.mau{font-style:normal;font-size:10px;font-weight:600;color:var(--n-600);margin-left:4px}
+/* Buttons */
+.btn{height:52px;border-radius:12px;border:0;font:700 16px/24px var(--h);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;white-space:nowrap;cursor:pointer}
+.btn.m{height:44px;padding:0 16px;font-size:15px}
+.btn.sm{height:36px;padding:0 12px;font-size:14px;line-height:20px;border-radius:10px}
+.btn .i{width:20px;height:20px}
+.btn.sm .i{width:16px;height:16px}
+.btn-p{background:var(--orange-500);color:var(--navy-900);box-shadow:var(--cta)}
+.btn-p.pressed{background:var(--orange-600);box-shadow:none;transform:scale(.98)}
+.btn-s{background:#fff;color:var(--navy-900);box-shadow:inset 0 0 0 1.5px var(--n-200)}
+.btn-s.pressed{background:var(--n-50);box-shadow:inset 0 0 0 1.5px var(--navy-900)}
+.btn-g{background:transparent;color:var(--navy-900)}
+.btn-g.pressed{background:#EEF2F6}
+.btn.dis{background:var(--n-100);color:var(--n-500);box-shadow:none;cursor:not-allowed}
+.btn-g.dis{background:transparent}
+/* Chat banner */
+.chat{width:358px;background:var(--n-50);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.pin-b{display:flex;gap:8px;align-items:flex-start;background:var(--navy-100);border-radius:12px;padding:10px 12px;font:400 13px/20px var(--b);color:var(--navy-900)}
+.pin-b svg{width:18px;height:18px;margin-top:1px}
+.pin-b a{font-weight:600;color:var(--navy-900)}
+.bub{max-width:78%;padding:10px 12px;border-radius:16px;font:400 14px/20px var(--b)}
+.bub.them{background:#fff;border-bottom-left-radius:4px;align-self:flex-start;box-shadow:var(--e1)}
+.bub.me{background:var(--navy-900);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.inl{background:var(--orange-100);border-radius:12px;box-shadow:inset 4px 0 0 var(--orange-500);padding:14px 14px 14px 18px;display:flex;flex-direction:column;gap:8px}
+.inl .tt{display:flex;gap:8px;align-items:flex-start;font:600 15px/22px var(--b)}
+.inl .tt svg{width:20px;height:20px;color:var(--orange-700);margin-top:1px}
+.inl p{font:400 13px/20px var(--b)}
+.inl .acts{display:flex;gap:8px;margin-top:2px}
+/* Price bar */
+.pbar-w{width:358px;background:#fff;border-radius:16px;padding:16px;box-shadow:var(--e1)}
+.pbar-h{display:flex;justify-content:space-between;align-items:center}
+.pbar-h b{font:700 16px/24px var(--h)}
+.vd{font:600 12px/16px var(--b);padding:4px 8px;border-radius:6px}
+.vd.lo{background:var(--blue-100);color:var(--navy-900)}
+.vd.mid{background:var(--lime-500);color:var(--navy-900)}
+.vd.hi{background:var(--peach-100);color:var(--brown-800)}
+.trk{position:relative;display:flex;gap:2px;margin:44px 0 26px}
+.trk i{flex:1;height:8px}
+.trk i:nth-child(1){background:var(--blue-100);border-radius:4px 0 0 4px}
+.trk i:nth-child(2){background:var(--lime-500)}
+.trk i:nth-child(3){background:var(--peach-100);border-radius:0 4px 4px 0}
+.trk .mk{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:var(--navy-900);border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(15,42,68,.3)}
+.trk .tip{position:absolute;bottom:18px;transform:translateX(-50%);background:var(--navy-900);color:#fff;font:600 11px/14px var(--b);padding:4px 8px;border-radius:6px;white-space:nowrap}
+.trk .bl{position:absolute;top:14px;transform:translateX(-50%);font:400 11px/14px var(--b);color:var(--n-600);white-space:nowrap}
+.trk .zl{position:absolute;top:14px;transform:translateX(-50%);font:600 11px/14px var(--b);color:var(--navy-900)}
+/* Tab bar */
+.tabbar{width:390px;height:84px;background:#fff;border-top:1px solid var(--n-100);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 0 26px;position:relative;box-shadow:0 -2px 10px rgba(15,42,68,.04)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;font:500 11px/14px var(--b);color:var(--n-600);position:relative}
+.tab .i{width:24px;height:24px}
+.tab.on{color:var(--navy-900);font-weight:600}
+.tab.on .i{stroke-width:2.4}
+.tab.on::before{content:"";position:absolute;top:-9px;width:24px;height:3px;border-radius:0 0 3px 3px;background:var(--navy-900)}
+.tab .cnt{position:absolute;top:-4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red-800);color:#fff;font:700 10px/18px var(--b);text-align:center;padding:0 5px;border:2px solid #fff;box-sizing:content-box}
+.sell{position:relative}
+.sell .fab{position:absolute;top:-30px;width:56px;height:56px;border-radius:50%;background:var(--orange-500);color:var(--navy-900);display:grid;place-items:center;border:4px solid #fff;box-shadow:var(--cta)}
+.sell .fab .i{width:28px;height:28px;stroke-width:2.6}
+.sell span.t{margin-top:28px;color:var(--navy-900);font-weight:600}
+.sell.on .fab{background:var(--orange-600)}
+
+/* Spec (bảng thông số) */
+.spec{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;padding:28px 0;border-top:1px solid var(--n-100)}
+.spec:first-of-type{border-top:0;padding-top:0}
+.spec h4{font:700 18px/26px var(--h);margin:0 0 4px}
+.spec .cn{font:600 13px ui-monospace,Consolas,monospace;color:var(--orange-700)}
+.spec .desc{font-size:14px;line-height:1.55;color:#2B3F55;margin-top:8px}
+.prev{background:var(--n-50);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;align-items:flex-start;margin-top:14px}
+.fg{background:#F7FBEA;border:1px solid #DCEBA6;border-radius:14px;padding:14px 16px;font-size:13px;line-height:1.6;margin-top:14px}
+.fg b.h{display:flex;align-items:center;gap:6px;font:700 13px var(--h);margin-bottom:4px}
+.fg ul{margin:0;padding-left:18px}
+.fg li{margin-bottom:3px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--n-50);padding:1px 5px;border-radius:4px;color:var(--navy-900)}
+.fg code{background:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:13px;line-height:1.45}
+table.t th{text-align:left;font:600 12px var(--b);color:var(--n-600);background:var(--n-50);padding:9px 10px;border-bottom:1px solid var(--n-100)}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--n-100);vertical-align:top}
+table.t td.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:nowrap}
+table.t tr.grp td{background:#FAFBFC;font:700 12px var(--b);color:var(--n-600);text-transform:uppercase;letter-spacing:.05em}
+.dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;box-shadow:inset 0 0 0 1px rgba(15,42,68,.15)}
+.smp{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:30px;border-radius:8px;font:600 14px var(--b);padding:0 10px;box-shadow:inset 0 0 0 1px rgba(15,42,68,.08)}
+.note-box{background:var(--navy-900);color:#DCE6F0;border-radius:16px;padding:18px 20px;font-size:14px;line-height:1.6}
+.note-box b{color:#fff}
+.note-box .lime{color:var(--lime-500)}
+@media print{.top{display:none}.board{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="logo" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="11" fill="#0F2A44"/>
+      <path d="M37.8 13.4A18.2 18.2 0 1 0 31.4 39.4L46.2 23.2M37.6 23.4l3.9 3.7" fill="none" stroke="#C8F31D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M16.6 34.9V13.8h6a6.2 6.2 0 0 1 0 12.4h-6" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22.4 25.9l9.5 11.5" stroke="#fff" stroke-width="4.8" stroke-linecap="round"/>
+      <path d="M26.05 32.1l1.7-1.4M27.65 34.6l1.7-1.4" stroke="#0F2A44" stroke-width="1.2" stroke-linecap="round"/>
+    </symbol>
+  <symbol id="badge" viewBox="0 0 48 48"><path d="M24 4l16 6v12c0 10-7 17.5-16 20-9-2.5-16-10-16-20V10z" fill="#0F2A44"/><path d="M16.5 24.5l5 5 10-10.5" fill="none" stroke="#C8F31D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="badge-l" viewBox="0 0 48 48"><path d="M24 4l16 6v12c0 10-7 17.5-16 20-9-2.5-16-10-16-20V10z" fill="#C8F31D"/><path d="M16.5 24.5l5 5 10-10.5" fill="none" stroke="#0F2A44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ill-paddle" viewBox="0 0 120 120"><rect x="28" y="5" width="64" height="74" rx="28" fill="var(--c1,#0F2A44)"/><rect x="34.5" y="11.5" width="51" height="61" rx="22" fill="none" stroke="var(--c2,#C8F31D)" stroke-width="2.2" opacity=".85"/><path d="M41 54Q60 33 81 27" stroke="var(--c2,#C8F31D)" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="51" y="75" width="18" height="40" rx="6" fill="#2A2F36"/><path d="M51 85h18M51 94h18M51 103h18" stroke="#4A525C" stroke-width="2"/></symbol>
+  <symbol id="ill-badminton" viewBox="0 0 120 120"><defs><clipPath id="cpb"><ellipse cx="60" cy="36" rx="23" ry="29"/></clipPath></defs><g clip-path="url(#cpb)" stroke="#9AA7B5" stroke-width="1.1"><path d="M36 0V80M42 0V80M48 0V80M54 0V80M60 0V80M66 0V80M72 0V80M78 0V80M84 0V80M30 9H90M30 15H90M30 21H90M30 27H90M30 33H90M30 39H90M30 45H90M30 51H90M30 57H90M30 63H90"/></g><ellipse cx="60" cy="36" rx="26" ry="32" fill="none" stroke="var(--c1,#0F2A44)" stroke-width="5"/><path d="M60 68V92" stroke="var(--c1,#0F2A44)" stroke-width="3.5"/><rect x="54" y="89" width="12" height="28" rx="4" fill="var(--c2,#C8F31D)"/><path d="M54 98h12M54 107h12" stroke="rgba(0,0,0,.2)" stroke-width="2"/></symbol>
+  <symbol id="ill-shoe" viewBox="0 0 120 120"><path d="M12 76C12 64 20 57 32 53l18-6c6-2 10-8 14-12l12 2c4 10 14 16 28 20 8 2 10 10 8 18v5H12z" fill="var(--c1,#0F2A44)"/><path d="M38 66q28-10 60 0" stroke="var(--c2,#C8F31D)" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M56 46l6 6M62 42l6 6M68 39l5 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><rect x="10" y="78" width="104" height="11" rx="5.5" fill="#fff" stroke="#C3CDD8" stroke-width="2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v4M12 17.5v.5"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></symbol>
+</defs></svg>
+
+<header class="top">
+  <div class="lg"><svg><use href="#logo"/></svg>ReRally Design System</div>
+  <nav>
+    <a href="#h42">Hình 4.2 · Nền tảng</a>
+    <a href="#h43">Hình 4.3 · Component</a>
+    <a href="#tokens">Bảng màu & tương phản</a>
+    <a href="#type">Typography</a>
+    <a href="#space">Spacing · bo góc · bóng</a>
+    <a href="#specs">Đặc tả component</a>
+  </nav>
+</header>
+
+<div class="wrap">
+
+<!-- ======================================================= -->
+<!-- HÌNH 4.2 – NỀN TẢNG                                      -->
+<!-- ======================================================= -->
+<section class="board" id="h42">
+  <div class="board-h">
+    <div><div class="fig-no">Hình 4.2</div><h2>Nền tảng thiết kế ReRally: màu, chữ, khoảng cách</h2></div>
+    <div class="meta"><b>v1.0</b> · Khung 390×844<br>Be Vietnam Pro Bold · Inter Regular<br>“Đồ cũ, chơi mới – tiền an toàn.”</div>
+  </div>
+
+  <div class="blk">
+    <div class="blk-t"><h3>Màu thương hiệu</h3><span>Ô màu có ghi màu chữ nên dùng và tỉ lệ tương phản</span></div>
+    <div class="swg">
+      <div class="sw" data-hex="#0F2A44" data-n="navy/900" data-u="Chủ đạo, tin cậy"></div>
+      <div class="sw" data-hex="#C8F31D" data-n="lime/500" data-u="Điểm nhấn"></div>
+      <div class="sw" data-hex="#FF7A1A" data-n="orange/500" data-u="Nút CTA"></div>
+      <div class="sw" data-hex="#F2F4F7" data-n="neutral/50" data-u="Nền app"></div>
+      <div class="sw" data-hex="#FFFFFF" data-n="neutral/0" data-u="Bề mặt card"></div>
+      <div class="sw" data-hex="#1C3D5E" data-n="navy/700" data-u="Navy nhấn, hover"></div>
+      <div class="sw" data-hex="#E4EEF8" data-n="navy/100" data-u="Nền thông tin"></div>
+      <div class="sw" data-hex="#C2410C" data-n="orange/700" data-u="Chữ màu cam"></div>
+    </div>
+  </div>
+
+  <div class="blk cols c2">
+    <div>
+      <div class="blk-t"><h3>Trạng thái tiền</h3><span>Chỉ dùng cho tiền, không dùng cho việc khác</span></div>
+      <div class="swg" style="grid-template-columns:repeat(3,1fr)">
+        <div class="sw" data-hex="#FFF3C4" data-fg="#8A5D00" data-n="money/held/bg" data-u="Đang giữ"></div>
+        <div class="sw" data-hex="#DDF7E6" data-fg="#13753A" data-n="money/released/bg" data-u="Đã giải ngân"></div>
+        <div class="sw" data-hex="#FDE4E1" data-fg="#B42318" data-n="money/locked/bg" data-u="Tạm khóa"></div>
+      </div>
+    </div>
+    <div>
+      <div class="blk-t"><h3>Trung tính & hạng</h3><span>Chữ phụ, viền, huy hiệu B/C</span></div>
+      <div class="swg" style="grid-template-columns:repeat(4,1fr)">
+        <div class="sw" data-hex="#5B6B7D" data-n="neutral/600" data-u="Chữ phụ"></div>
+        <div class="sw" data-hex="#E3E8EE" data-n="neutral/100" data-u="Viền, disabled"></div>
+        <div class="sw" data-hex="#D7E6F7" data-n="blue/100" data-u="Hạng B"></div>
+        <div class="sw" data-hex="#FFE2CC" data-fg="#8A3A00" data-n="peach/100" data-u="Hạng C"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rule">
+    <div style="background:var(--lime-500);color:var(--navy-900)"><span class="big">Chữ trên xanh chanh = Navy #0F2A44</span><span>Tương phản 11,35 : 1, đạt AAA. Đây là màu chữ <b>duy nhất</b> được dùng trên nền #C8F31D.</span></div>
+    <div style="background:var(--lime-500);color:#fff"><span class="big">Chữ trắng trên xanh chanh</span><span style="color:#fff">1,29 : 1 · CẤM</span></div>
+    <div style="background:var(--orange-500);color:var(--navy-900)"><span class="big">Nút cam: chữ Navy</span><span>5,61 : 1, đạt AA. Chữ trắng trên cam chỉ đạt 2,61 : 1 nên không dùng.</span></div>
+    <div style="background:#fff;box-shadow:inset 0 0 0 1px var(--n-100)"><span class="big" style="color:var(--orange-500)">Chữ cam #FF7A1A</span><span>2,61 : 1 trên nền trắng · CẤM. Cần chữ màu cam thì dùng <b style="color:var(--orange-700)">orange/700 #C2410C</b> (5,18 : 1).</span></div>
+  </div>
+
+  <div class="blk">
+    <div class="blk-t"><h3>Typography</h3><span>Tiêu đề: Be Vietnam Pro Bold · Nội dung: Inter</span></div>
+    <div id="typeSpec"></div>
+  </div>
+
+  <div class="blk cols c3">
+    <div class="tile"><div class="tile-t">Spacing · thang 4/8</div><div id="spaceSpec"></div></div>
+    <div class="tile"><div class="tile-t">Bo góc</div>
+      <div class="rad">
+        <div style="border-radius:6px">xs 6</div><div style="border-radius:8px">sm 8</div><div style="border-radius:12px">md 12</div>
+        <div style="border-radius:16px">lg 16</div><div style="border-radius:24px">xl 24</div><div style="border-radius:999px">full</div>
+      </div>
+    </div>
+    <div class="tile"><div class="tile-t">Đổ bóng</div>
+      <div class="shd">
+        <div style="box-shadow:var(--e1)">Elevation 1<small>Card</small></div>
+        <div style="box-shadow:var(--e2)">Elevation 2<small>Toast, thanh CTA</small></div>
+        <div style="box-shadow:var(--e3)">Elevation 3<small>Modal, sheet</small></div>
+        <div style="box-shadow:var(--cta)">CTA glow<small>Nút Primary</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= -->
+<!-- HÌNH 4.3 – COMPONENT                                     -->
+<!-- ======================================================= -->
+<section class="board" id="h43">
+  <div class="board-h">
+    <div><div class="fig-no">Hình 4.3</div><h2>Thư viện component và các biến thể</h2></div>
+    <div class="meta">Tên component theo dạng <b>Nhóm/Tên</b><br>Property dạng <b>Status=Held</b></div>
+  </div>
+
+  <div class="cols" style="grid-template-columns:1fr 1fr 1.25fr">
+    <div class="tile">
+      <div class="tile-t">Money/Chip · Status × Size</div>
+      <div class="vrow">
+        <div class="vcell"><span class="money hold">Đang giữ</span><div class="lbl"><b>Held</b> · M</div></div>
+        <div class="vcell"><span class="money ok">Đã giải ngân</span><div class="lbl"><b>Released</b> · M</div></div>
+        <div class="vcell"><span class="money lock">Tạm khóa – tranh chấp</span><div class="lbl"><b>Locked</b> · M</div></div>
+      </div>
+      <div class="vrow" style="margin-top:14px">
+        <div class="vcell"><span class="money hold s">Đang giữ</span><div class="lbl">Held · <b>S</b></div></div>
+        <div class="vcell"><span class="money ok s">Đã giải ngân</span><div class="lbl">Released · <b>S</b></div></div>
+        <div class="vcell"><span class="money lock s">Tạm khóa</span><div class="lbl">Locked · <b>S</b></div></div>
+      </div>
+    </div>
+
+    <div class="tile">
+      <div class="tile-t">Badge/Grade · Badge/Verified</div>
+      <div class="vrow">
+        <div class="vcell"><span class="gr A">A</span><div class="lbl"><b>A</b> · M</div></div>
+        <div class="vcell"><span class="gr B">B</span><div class="lbl"><b>B</b> · M</div></div>
+        <div class="vcell"><span class="gr C">C</span><div class="lbl"><b>C</b> · M</div></div>
+        <div class="vcell"><span class="gr A s">A</span><div class="lbl">S</div></div>
+        <div class="vcell"><span class="gr B s">B</span><div class="lbl">S</div></div>
+        <div class="vcell"><span class="gr C s">C</span><div class="lbl">S</div></div>
+      </div>
+      <div class="vrow" style="margin-top:14px">
+        <div class="vcell"><span class="gr A lb">Hạng A · Như mới</span><div class="lbl">Style=<b>Label</b></div></div>
+        <div class="vcell"><span class="gr C lb">Hạng C</span><div class="lbl">Label</div></div>
+      </div>
+      <div class="vrow" style="margin-top:14px">
+        <div class="vcell"><span class="vfd"><svg class="i"><use href="#i-check"/></svg>Đã kiểm định</span><div class="lbl">Verified · <b>Solid</b></div></div>
+        <div class="vcell"><span class="vfd soft"><svg class="i"><use href="#i-check"/></svg>Đã kiểm định</span><div class="lbl">Verified · <b>Soft</b></div></div>
+      </div>
+    </div>
+
+    <div class="tile">
+      <div class="tile-t">Button · Variant × State</div>
+      <div style="display:grid;grid-template-columns:auto auto auto;gap:12px 12px;align-items:center;justify-items:start">
+        <button class="btn btn-p m">Mua ngay</button><button class="btn btn-p m pressed">Mua ngay</button><button class="btn btn-p m dis">Mua ngay</button>
+        <button class="btn btn-s m">Nhắn tin</button><button class="btn btn-s m pressed">Nhắn tin</button><button class="btn btn-s m dis">Nhắn tin</button>
+        <button class="btn btn-g m">Để sau</button><button class="btn btn-g m pressed">Để sau</button><button class="btn btn-g m dis">Để sau</button>
+        <div class="lbl" style="margin:0"><b>Default</b></div><div class="lbl" style="margin:0"><b>Pressed</b></div><div class="lbl" style="margin:0"><b>Disabled</b></div>
+      </div>
+      <div class="lbl" style="margin-top:12px">Hàng: Primary · Secondary · Ghost</div>
+    </div>
+  </div>
+
+  <div class="cols c2" style="margin-top:28px">
+    <div class="tile">
+      <div class="tile-t">Order/Progress · Progress=1…5 · State=Dispute</div>
+      <div id="progDemo" style="display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+    <div class="tile">
+      <div class="tile-t">Product/Card · Layout=Grid / List</div>
+      <div class="vrow" style="align-items:flex-start">
+        <div class="vcell">
+          <div class="pc"><div class="pimg t1"><span class="gr A">A</span><span class="sp"><svg><use href="#badge-l"/></svg></span><span class="vfd"><svg class="i"><use href="#i-check"/></svg>Đã kiểm định</span><svg><use href="#ill-paddle"/></svg></div>
+            <div class="info"><div class="nm">Vợt pickleball mặt carbon 16mm<i class="mau">[MẪU]</i></div><div class="pr">1.200.000đ<i class="mau">[MẪU]</i></div><div class="loc"><svg class="i"><use href="#i-pin"/></svg>Cầu Giấy</div></div></div>
+          <div class="lbl">Grid · A · <b>Verified=On</b></div>
+        </div>
+        <div class="vcell">
+          <div class="pc"><div class="pimg t2"><span class="gr B">B</span><span class="sp"><svg><use href="#badge-l"/></svg></span><svg><use href="#ill-badminton"/></svg></div>
+            <div class="info"><div class="nm">Vợt cầu lông khung carbon 4U<i class="mau">[MẪU]</i></div><div class="pr">850.000đ<i class="mau">[MẪU]</i></div><div class="loc"><svg class="i"><use href="#i-pin"/></svg>Đống Đa</div></div></div>
+          <div class="lbl">Grid · B · Verified=Off</div>
+        </div>
+      </div>
+      <div class="vcell" style="margin-top:14px">
+        <div class="pc list"><div class="pimg t3"><span class="gr C s">C</span><svg style="--c1:#FF7A1A"><use href="#ill-shoe"/></svg></div>
+          <div class="info grow"><div class="nm" style="height:auto">Giày cầu lông size 42<i class="mau">[MẪU]</i></div><div class="pr">450.000đ<i class="mau">[MẪU]</i></div><div class="loc"><svg class="i"><use href="#i-pin"/></svg>Thanh Xuân · Nhận tại sân</div></div></div>
+        <div class="lbl"><b>List</b> · C · Verified=Off</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols c2" style="margin-top:28px">
+    <div class="tile">
+      <div class="tile-t">Chat/SafetyBanner · Type=Pinned / Inline</div>
+      <div class="chat">
+        <div class="pin-b"><svg class="i"><use href="#i-shield"/></svg><span>Giao dịch ngoài ReRally không được bảo vệ. Chỉ thanh toán qua Safe Pay. <a href="#">Tìm hiểu</a></span></div>
+        <div class="bub me">Vợt còn không bạn? Mình lấy nhé.</div>
+        <div class="bub them">Còn nha. Bạn chuyển khoản thẳng cho mình qua STK này, mình bớt 50k.<i class="mau">[MẪU]</i></div>
+        <div class="inl">
+          <div class="tt"><svg class="i"><use href="#i-alert"/></svg>Giao dịch ngoài ReRally không được bảo vệ</div>
+          <p>Nếu chuyển khoản trực tiếp, bạn sẽ không được giữ tiền 48 giờ và không thể mở tranh chấp.</p>
+          <div class="acts"><button class="btn btn-p sm"><svg class="i"><use href="#i-shield"/></svg>Mua với Safe Pay</button><button class="btn btn-g sm"><svg class="i"><use href="#i-flag"/></svg>Báo cáo</button></div>
+        </div>
+      </div>
+      <div class="lbl">Trên cùng: <b>Pinned</b> · Dưới tin nhắn: <b>Inline</b></div>
+    </div>
+
+    <div class="tile">
+      <div class="tile-t">Pricing/RangeBar · Position</div>
+      <div id="pbarDemo" style="display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+
+  </div>
+  <div class="tile" style="margin-top:28px">
+    <div class="tile-t">Navigation/TabBar · Active</div>
+    <div style="display:flex;gap:40px;flex-wrap:wrap;padding-top:34px">
+      <div><div id="tab1"></div><div class="lbl"><b>Active=Home</b> · có badge ở tab Đơn hàng</div></div>
+      <div><div id="tab2"></div><div class="lbl"><b>Active=Sell</b> · nút cam đậm hơn khi đang mở màn Đăng bán</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= -->
+<!-- BẢNG THÔNG SỐ – NHẬP VÀO FIGMA                            -->
+<!-- ======================================================= -->
+<section class="board" id="tokens">
+  <div class="board-h">
+    <div><div class="fig-no">Phụ lục A</div><h2>Bảng token màu cho Figma Variables</h2></div>
+    <div class="meta">Collection <b>Primitives</b>: giá trị HEX<br>Collection <b>Semantic</b>: alias trỏ về Primitives</div>
+  </div>
+  <div class="note-box" style="margin-bottom:20px">
+    <b>Cách nhập:</b> tạo 2 collection trong <b>Local variables</b>. Biến <b>Primitives</b> đặt tên theo dạng <code>navy/900</code> và tắt “Publish” (ẩn khỏi thư viện). Biến <b>Semantic</b> như <code>text/primary</code> thì chọn giá trị là alias tới biến Primitive. Khi tô màu màn hình, <span class="lime">chỉ dùng biến Semantic</span>. Sau này đổi màu thương hiệu chỉ cần sửa một chỗ.
+  </div>
+  <table class="t" id="semTable"><thead><tr><th style="width:210px">Token (Semantic)</th><th style="width:110px">HEX</th><th style="width:140px">Alias Primitive</th><th>Dùng ở đâu</th></tr></thead><tbody></tbody></table>
+
+  <div class="blk-t" style="margin-top:36px"><h3>Kiểm tra độ tương phản WCAG 2.1</h3><span>Tỉ lệ được tính tự động từ mã HEX. AA chữ thường ≥ 4,5 : 1 · AA chữ lớn (≥ 24px, hoặc ≥ 18,66px đậm) ≥ 3 : 1 · AAA ≥ 7 : 1</span></div>
+  <table class="t" id="crTable"><thead><tr><th style="width:120px">Mẫu</th><th style="width:100px">Chữ</th><th style="width:100px">Nền</th><th style="width:80px">Tỉ lệ</th><th style="width:150px">Kết quả</th><th>Quy tắc dùng</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section class="board" id="type">
+  <div class="board-h"><div><div class="fig-no">Phụ lục B</div><h2>Text styles</h2></div>
+    <div class="meta">Tên style trong Figma: <b>Heading/H1</b>, <b>Body/Regular</b>…<br>Line-height để theo px, không để Auto</div></div>
+  <table class="t" id="typeTable"><thead><tr><th>Style (tên Figma)</th><th>Font</th><th>Cỡ</th><th>Độ đậm</th><th>Line-height</th><th>Letter spacing</th><th>Dùng cho</th></tr></thead><tbody></tbody></table>
+  <div class="fg"><b class="h">Lưu ý cho tiếng Việt</b><ul>
+    <li>Tiếng Việt có dấu chồng (ví dụ “Ẩ”, “ộ”), nên line-height tối thiểu bằng 1,3 lần cỡ chữ để dấu không bị cắt. Các style trên đều đạt mức này.</li>
+    <li>Không dùng Inter cho tiêu đề lớn, không dùng Be Vietnam Pro cho đoạn văn dài. Chữ Inter đậm (SemiBold 600) chỉ dùng cho nhấn mạnh và label.</li>
+    <li>Số tiền dùng style <code>Display/Amount</code> và luôn có “đ” ở cuối, phân tách hàng nghìn bằng dấu chấm: 1.200.000đ.</li>
+  </ul></div>
+</section>
+
+<section class="board" id="space">
+  <div class="board-h"><div><div class="fig-no">Phụ lục C</div><h2>Spacing, bo góc, đổ bóng</h2></div>
+    <div class="meta">Number variables: <b>space/*</b>, <b>radius/*</b><br>Effect styles: <b>Elevation/*</b></div></div>
+  <div class="cols c3">
+    <table class="t"><thead><tr><th>Token</th><th>Giá trị</th><th>Dùng cho</th></tr></thead><tbody>
+      <tr><td class="mono">space/xxs</td><td class="mono">4</td><td>Khoảng cách icon và chữ trong chip</td></tr>
+      <tr><td class="mono">space/xs</td><td class="mono">8</td><td>Gap giữa các chip, nút</td></tr>
+      <tr><td class="mono">space/sm</td><td class="mono">12</td><td>Gap giữa các card, padding card nhỏ</td></tr>
+      <tr><td class="mono">space/md</td><td class="mono">16</td><td><b>Lề màn hình</b>, padding card</td></tr>
+      <tr><td class="mono">space/lg</td><td class="mono">24</td><td>Khoảng giữa các section</td></tr>
+      <tr><td class="mono">space/xl</td><td class="mono">32</td><td>Khoảng trên tiêu đề lớn</td></tr>
+      <tr><td class="mono">space/2xl</td><td class="mono">48</td><td>Khoảng trống màn trạng thái (hero)</td></tr>
+    </tbody></table>
+    <table class="t"><thead><tr><th>Token</th><th>Giá trị</th><th>Dùng cho</th></tr></thead><tbody>
+      <tr><td class="mono">radius/xs</td><td class="mono">6</td><td>Badge hạng S, tag nhỏ, badge Verified</td></tr>
+      <tr><td class="mono">radius/sm</td><td class="mono">8</td><td>Badge hạng M, ảnh thumbnail nhỏ</td></tr>
+      <tr><td class="mono">radius/md</td><td class="mono">12</td><td><b>Nút</b>, ô nhập, banner, ảnh trong card List</td></tr>
+      <tr><td class="mono">radius/lg</td><td class="mono">16</td><td><b>Card</b>, card sản phẩm</td></tr>
+      <tr><td class="mono">radius/xl</td><td class="mono">24</td><td>Bottom sheet, modal</td></tr>
+      <tr><td class="mono">radius/full</td><td class="mono">999</td><td>Chip, money chip, avatar, nút Đăng bán</td></tr>
+    </tbody></table>
+    <table class="t"><thead><tr><th>Effect style</th><th>Giá trị (X Y Blur, màu)</th></tr></thead><tbody>
+      <tr><td class="mono">Elevation/1</td><td class="mono">0 1 2 #0F2A44 6%<br>0 1 3 #0F2A44 8%</td></tr>
+      <tr><td class="mono">Elevation/2</td><td class="mono">0 4 12 #0F2A44 12%</td></tr>
+      <tr><td class="mono">Elevation/3</td><td class="mono">0 12 32 #0F2A44 20%</td></tr>
+      <tr><td class="mono">Elevation/CTA</td><td class="mono">0 6 16 #FF7A1A 28%</td></tr>
+    </tbody></table>
+  </div>
+  <div class="fg"><b class="h">Lưới màn hình 390×844</b><ul>
+    <li>Layout grid: 2 cột, margin 16, gutter 12 (mỗi card sản phẩm dạng Grid rộng 173px). Lề trái phải luôn bằng 16.</li>
+    <li>Safe area: status bar 47 ở trên. Home indicator 34 ở dưới (thanh CTA cộng thêm 34; tab bar đã gồm 28 trong chiều cao 84).</li>
+    <li>Vùng chạm tối thiểu 44×44 (nút icon, tab, checkbox).</li>
+  </ul></div>
+</section>
+
+<!-- ======================================================= -->
+<!-- ĐẶC TẢ COMPONENT                                          -->
+<!-- ======================================================= -->
+<section class="board" id="specs">
+  <div class="board-h"><div><div class="fig-no">Phụ lục D</div><h2>Đặc tả component và cách dựng trong Figma</h2></div>
+    <div class="meta">Quy ước: tên component <b>Nhóm/Tên</b>, property tiếng Anh dạng PascalCase<br>Chữ hiển thị tiếng Việt đặt trong <b>Text property</b></div></div>
+
+  <div class="note-box" style="margin-bottom:24px">
+    <b>Quy ước đặt tên chung:</b> property và giá trị variant viết <b>tiếng Anh</b>, ví dụ <code>Status=Held</code>, để không lỗi dấu khi xuất code và giống tên trong code của lập trình viên. Nội dung tiếng Việt (“Đang giữ”) để trong <b>Text property</b>. Mỗi component chính đặt trong một Section tên <span class="lime">❖ Components</span>. Component con dùng nội bộ có tiền tố <code>.</code> (ví dụ <code>.Progress/Step</code>) để ẩn khỏi thư viện.
+  </div>
+
+  <!-- 1 Money chip -->
+  <div class="spec">
+    <div>
+      <div class="cn">Money/Chip</div><h4>1. Chip trạng thái tiền</h4>
+      <p class="desc">Hiện trạng thái tiền của đơn. Xuất hiện ở thẻ số tiền, danh sách đơn, màn kết quả. Chỉ có 3 trạng thái, và 3 màu vàng/xanh/đỏ dành riêng cho chip này.</p>
+      <div class="prev"><div class="vrow"><span class="money hold">Đang giữ</span><span class="money ok">Đã giải ngân</span><span class="money lock">Tạm khóa – tranh chấp</span><span class="money lock s">Tạm khóa</span></div></div>
+      <div class="fg"><b class="h">Auto Layout</b><ul>
+        <li>Frame <b>Horizontal</b>, width <b>Hug</b>, height <b>Fixed</b> 28 (S: 22). Align center-left.</li>
+        <li>Padding trái phải 12 (S: 8), gap 6 (S: 4), radius <code>radius/full</code>.</li>
+        <li>Con: <code>Dot</code> (Ellipse 8×8, S: 6×6) và <code>Label</code> (text style <code>Label/Chip</code>; S dùng <code>Caption</code> SemiBold).</li>
+        <li>Fill, màu chữ, màu dot gán biến <code>money/held/*</code>, <code>money/released/*</code>, <code>money/locked/*</code>.</li>
+      </ul></div>
+    </div>
+    <div>
+      <table class="t"><thead><tr><th>Property</th><th>Loại</th><th>Giá trị</th><th>Mặc định</th></tr></thead><tbody>
+        <tr><td class="mono">Status</td><td>Variant</td><td class="mono">Held · Released · Locked</td><td class="mono">Held</td></tr>
+        <tr><td class="mono">Size</td><td>Variant</td><td class="mono">M · S</td><td class="mono">M</td></tr>
+        <tr><td class="mono">Label</td><td>Text</td><td>Đang giữ / Đã giải ngân / Tạm khóa – tranh chấp (S: “Tạm khóa”)</td><td>Theo Status</td></tr>
+      </tbody></table>
+      <table class="t" style="margin-top:14px"><thead><tr><th>Status</th><th>Nền</th><th>Chữ</th><th>Dot</th><th>Tương phản</th></tr></thead><tbody>
+        <tr><td>Held</td><td class="mono"><span class="dot" style="background:#FFF3C4"></span>#FFF3C4</td><td class="mono">#8A5D00</td><td class="mono">#F2B705</td><td>5,17 : 1 · AA</td></tr>
+        <tr><td>Released</td><td class="mono"><span class="dot" style="background:#DDF7E6"></span>#DDF7E6</td><td class="mono">#13753A</td><td class="mono">#22A355</td><td>5,10 : 1 · AA</td></tr>
+        <tr><td>Locked</td><td class="mono"><span class="dot" style="background:#FDE4E1"></span>#FDE4E1</td><td class="mono">#B42318</td><td class="mono">#E5372B</td><td>5,44 : 1 · AA</td></tr>
+      </tbody></table>
+      <div class="fg" style="background:#FFF;border-color:var(--n-100)"><b class="h">Quy tắc</b><ul>
+        <li>Luôn có chữ. Dot chỉ để trang trí, người mù màu vẫn đọc được trạng thái qua chữ.</li>
+        <li>Không dùng vàng, xanh lá, đỏ cho cảnh báo chung hay nút bấm, để người dùng chỉ liên tưởng 3 màu này với tiền.</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- 2 Progress -->
+  <div class="spec">
+    <div>
+      <div class="cn">Order/Progress</div><h4>2. Thanh tiến trình đơn 5 bước</h4>
+      <p class="desc">Đã thanh toán → Người bán đã gửi → Đã nhận hàng → Kiểm tra 48h → Giải ngân. Giá trị <b>Progress=n</b> là số bước đã xong, bước tiếp theo được tô sáng.</p>
+      <div class="prev" id="progSpec"></div>
+      <div class="fg"><b class="h">Auto Layout</b><ul>
+        <li>Component con <code>.Progress/Step</code>: frame <b>Vertical</b>, gap 6, align center. Bên trong có <code>Track</code> (Horizontal, Fill width, align center) gồm 3 phần: <code>LineLeft</code> (Rectangle, Fill × 3), <code>Dot</code> (24×24) và <code>LineRight</code> (Fill × 3). Dưới Track là <code>Label</code> (style <code>Caption/Tab</code>, căn giữa, tối đa 2 dòng).</li>
+        <li>Component chính: frame <b>Horizontal</b>, width <b>Fill</b> (358 trên màn 390), gap 0. Đặt 5 instance Step, mỗi cái <b>Fill container</b> để chia đều.</li>
+        <li>Bước đầu ẩn <code>LineLeft</code>, bước cuối ẩn <code>LineRight</code>. Dùng boolean <code>Show line left/right</code> và đặt opacity 0 thay vì xóa, để dot không bị lệch.</li>
+        <li>Vòng sáng quanh dot Current: Drop shadow spread 4, blur 0, màu dot ở 22%.</li>
+      </ul></div>
+    </div>
+    <div>
+      <table class="t"><thead><tr><th>Component</th><th>Property</th><th>Giá trị</th></tr></thead><tbody>
+        <tr><td class="mono">.Progress/Step</td><td class="mono">Status</td><td class="mono">Done · Current · Upcoming · Locked · Released</td></tr>
+        <tr><td></td><td class="mono">Position</td><td class="mono">First · Middle · Last</td></tr>
+        <tr><td></td><td class="mono">Label</td><td>Text</td></tr>
+        <tr><td class="mono">Order/Progress</td><td class="mono">Progress</td><td class="mono">1 · 2 · 3 · 4 · 5</td></tr>
+        <tr><td></td><td class="mono">State</td><td class="mono">Normal · Dispute</td></tr>
+      </tbody></table>
+      <table class="t" style="margin-top:14px"><thead><tr><th>Variant</th><th>Ý nghĩa</th><th>Chip đi kèm</th></tr></thead><tbody>
+        <tr><td class="mono">Progress=1</td><td>Đã thanh toán, chờ người bán gửi</td><td><span class="money hold s">Đang giữ</span></td></tr>
+        <tr><td class="mono">Progress=2</td><td>Người bán đã gửi hoặc đã mang đến sân</td><td><span class="money hold s">Đang giữ</span></td></tr>
+        <tr><td class="mono">Progress=3</td><td>Đã nhận hàng (quét QR), đang kiểm tra 48h</td><td><span class="money hold s">Đang giữ</span></td></tr>
+        <tr><td class="mono">Progress=4</td><td>Hết 48h hoặc người mua xác nhận, đang giải ngân</td><td><span class="money hold s">Đang giữ</span></td></tr>
+        <tr><td class="mono">Progress=5</td><td>Hoàn tất. Cả thanh chuyển sang xanh lá</td><td><span class="money ok s">Đã giải ngân</span></td></tr>
+        <tr><td class="mono">Progress=3, State=Dispute</td><td>Tranh chấp mở trong 48h. Bước 4 đổi thành đỏ, có dấu “!”, nhãn “Tạm khóa”</td><td><span class="money lock s">Tạm khóa</span></td></tr>
+      </tbody></table>
+      <div class="fg" style="background:#FFF;border-color:var(--n-100)"><b class="h">Ràng buộc</b><ul>
+        <li>Chỉ tạo <b>6 variant</b>, không tạo đủ 5×2. Tranh chấp chỉ mở được trong 48h, nên State=Dispute chỉ đi với Progress=3.</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- 3 Product card -->
+  <div class="spec">
+    <div>
+      <div class="cn">Product/Card</div><h4>3. Card sản phẩm</h4>
+      <p class="desc">Gồm ảnh, tên, giá, huy hiệu hạng, huy hiệu “Đã kiểm định” và khu vực. Dạng <b>Grid</b> dùng ở trang chủ, dạng <b>List</b> dùng ở kết quả lọc.</p>
+      <div class="fg"><b class="h">Auto Layout · Grid</b><ul>
+        <li>Frame <b>Vertical</b>, width Fill (173 trong lưới 2 cột), gap 0, radius <code>radius/lg</code>, Clip content bật, effect <code>Elevation/1</code>.</li>
+        <li><code>Image</code>: frame cao Fixed 150, width Fill, fill bằng ảnh (Fill mode: Crop). Badge đặt <b>Absolute position</b> trong frame này: Grade góc trên trái (10, 10), Safe Pay góc trên phải, Verified góc dưới trái. Constraints theo góc tương ứng.</li>
+        <li><code>Info</code>: Vertical, padding 12, gap 4. <code>Name</code> dùng <code>Body/Small</code>, Truncate, max lines 2. <code>Price</code> dùng <code>Heading/H3</code>. <code>Area</code> là Horizontal gap 4 gồm icon pin 14 và chữ <code>Caption</code>.</li>
+      </ul></div>
+      <div class="fg"><b class="h">Auto Layout · List</b><ul>
+        <li>Frame <b>Horizontal</b>, Fill width, padding 10, gap 12, align top. Image 104×104, radius <code>radius/md</code>. Info chiếm phần còn lại (Fill).</li>
+      </ul></div>
+    </div>
+    <div>
+      <table class="t"><thead><tr><th>Property</th><th>Loại</th><th>Giá trị</th><th>Mặc định</th></tr></thead><tbody>
+        <tr><td class="mono">Layout</td><td>Variant</td><td class="mono">Grid · List</td><td class="mono">Grid</td></tr>
+        <tr><td class="mono">Grade</td><td>Instance swap / nested variant</td><td class="mono">A · B · C</td><td class="mono">B</td></tr>
+        <tr><td class="mono">Verified</td><td>Boolean</td><td>Hiện badge “Đã kiểm định”</td><td class="mono">false</td></tr>
+        <tr><td class="mono">Safe Pay</td><td>Boolean</td><td>Hiện khiên Safe Pay</td><td class="mono">true</td></tr>
+        <tr><td class="mono">Name</td><td>Text</td><td>Tên chung, không ghi tên hãng</td><td>—</td></tr>
+        <tr><td class="mono">Price</td><td>Text</td><td>Định dạng 1.200.000đ</td><td>—</td></tr>
+        <tr><td class="mono">Area</td><td>Text</td><td>Quận, có thể thêm “· Nhận tại sân”</td><td>—</td></tr>
+      </tbody></table>
+      <div class="fg" style="background:#FFF;border-color:var(--n-100)"><b class="h">Ghi chú</b><ul>
+        <li>Mẹo: để Grade là <b>nested instance</b> của <code>Badge/Grade</code> và bật <i>Expose nested instances</i>. Khi đó đổi hạng ngay trên card mà không cần tạo variant ×3.</li>
+        <li>Ảnh minh họa trong báo cáo không được có logo hoặc tên thương hiệu vợt thật.</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- 4 Grade badge -->
+  <div class="spec">
+    <div>
+      <div class="cn">Badge/Grade · Badge/Verified</div><h4>4. Huy hiệu hạng A/B/C</h4>
+      <p class="desc">A: như mới · B: dấu sử dụng nhẹ · C: trầy xước, hao mòn rõ. Luôn hiện chữ cái, không chỉ dựa vào màu.</p>
+      <div class="prev"><div class="vrow"><span class="gr A">A</span><span class="gr B">B</span><span class="gr C">C</span><span class="gr A s">A</span><span class="gr B lb">Hạng B · Dấu sử dụng nhẹ</span><span class="vfd"><svg class="i"><use href="#i-check"/></svg>Đã kiểm định</span></div></div>
+      <div class="fg"><b class="h">Auto Layout</b><ul>
+        <li>Style=Letter: frame Fixed 28×28 (S 22×22), radius <code>radius/sm</code> (S: <code>radius/xs</code>), chữ căn giữa, Be Vietnam Pro ExtraBold 15 (S: 12).</li>
+        <li>Style=Label: Horizontal, Hug, height 28, padding trái phải 10, text <code>Label/Chip</code> dùng font Be Vietnam Pro Bold.</li>
+        <li>Badge/Verified: Horizontal, Hug, height 24, padding 6/8, gap 4, icon check 14 và chữ <code>Caption</code> SemiBold.</li>
+      </ul></div>
+    </div>
+    <div>
+      <table class="t"><thead><tr><th>Component</th><th>Property</th><th>Giá trị</th></tr></thead><tbody>
+        <tr><td class="mono">Badge/Grade</td><td class="mono">Grade</td><td class="mono">A · B · C</td></tr>
+        <tr><td></td><td class="mono">Size</td><td class="mono">M · S</td></tr>
+        <tr><td></td><td class="mono">Style</td><td class="mono">Letter · Label</td></tr>
+        <tr><td class="mono">Badge/Verified</td><td class="mono">Style</td><td class="mono">Solid (trên ảnh) · Soft (trên nền trắng)</td></tr>
+      </tbody></table>
+      <table class="t" style="margin-top:14px"><thead><tr><th>Grade</th><th>Nền</th><th>Chữ</th><th>Tương phản</th></tr></thead><tbody>
+        <tr><td>A</td><td class="mono"><span class="dot" style="background:#C8F31D"></span>#C8F31D</td><td class="mono">#0F2A44</td><td>11,35 : 1 · AAA</td></tr>
+        <tr><td>B</td><td class="mono"><span class="dot" style="background:#D7E6F7"></span>#D7E6F7</td><td class="mono">#0F2A44</td><td>11,53 : 1 · AAA</td></tr>
+        <tr><td>C</td><td class="mono"><span class="dot" style="background:#FFE2CC"></span>#FFE2CC</td><td class="mono">#8A3A00</td><td>6,33 : 1 · AA</td></tr>
+        <tr><td>Verified Solid</td><td class="mono"><span class="dot" style="background:#0F2A44"></span>#0F2A44</td><td class="mono">#FFFFFF</td><td>14,63 : 1 · AAA</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <!-- 5 Button -->
+  <div class="spec">
+    <div>
+      <div class="cn">Button</div><h4>5. Nút: Primary, Secondary, Ghost, Disabled</h4>
+      <p class="desc">Mỗi màn chỉ có <b>một</b> nút Primary (cam). Disabled là một <b>State</b> chứ không phải Variant riêng, nhờ vậy nút loại nào cũng có thể bị vô hiệu hóa.</p>
+      <div class="prev">
+        <div class="vrow"><button class="btn btn-p"><svg class="i"><use href="#i-shield"/></svg>Mua với Safe Pay</button><button class="btn btn-s">Nhắn tin</button><button class="btn btn-g">Để sau</button><button class="btn btn-p dis">Còn thiếu ảnh</button></div>
+        <div class="vrow"><button class="btn btn-p m">Size M · 44</button><button class="btn btn-p sm">Size S · 36</button></div>
+      </div>
+      <div class="fg"><b class="h">Auto Layout</b><ul>
+        <li>Frame <b>Horizontal</b>, align center, gap 8. Height Fixed L 52 / M 44 / S 36. Padding trái phải L 20 / M 16 / S 12.</li>
+        <li>Width mặc định <b>Hug</b>. Trong thanh CTA cuối màn, đổi instance sang <b>Fill</b>.</li>
+        <li>Radius <code>radius/md</code> (S: 10). Text style <code>Button/Large</code> (S: <code>Button/Small</code>). Icon 20 (S: 16), là instance swap.</li>
+        <li>Secondary: viền tạo bằng Stroke Inside 1,5 màu <code>border/strong</code>.</li>
+      </ul></div>
+    </div>
+    <div>
+      <table class="t"><thead><tr><th>Property</th><th>Loại</th><th>Giá trị</th><th>Mặc định</th></tr></thead><tbody>
+        <tr><td class="mono">Variant</td><td>Variant</td><td class="mono">Primary · Secondary · Ghost</td><td class="mono">Primary</td></tr>
+        <tr><td class="mono">State</td><td>Variant</td><td class="mono">Default · Pressed · Disabled</td><td class="mono">Default</td></tr>
+        <tr><td class="mono">Size</td><td>Variant</td><td class="mono">L · M · S</td><td class="mono">L</td></tr>
+        <tr><td class="mono">Icon left</td><td>Boolean</td><td>Hiện icon bên trái</td><td class="mono">false</td></tr>
+        <tr><td class="mono">Icon</td><td>Instance swap</td><td>Bộ icon 24</td><td>shield</td></tr>
+        <tr><td class="mono">Label</td><td>Text</td><td>—</td><td>Mua ngay</td></tr>
+      </tbody></table>
+      <table class="t" style="margin-top:14px"><thead><tr><th>Variant · State</th><th>Nền</th><th>Chữ</th><th>Tương phản</th></tr></thead><tbody>
+        <tr><td>Primary · Default</td><td class="mono"><span class="dot" style="background:#FF7A1A"></span>#FF7A1A + CTA glow</td><td class="mono">#0F2A44</td><td>5,61 : 1 · AA</td></tr>
+        <tr><td>Primary · Pressed</td><td class="mono"><span class="dot" style="background:#F26A0A"></span>#F26A0A, scale 98%</td><td class="mono">#0F2A44</td><td>4,77 : 1 · AA</td></tr>
+        <tr><td>Secondary · Default</td><td class="mono">#FFFFFF, viền #CFD8E2</td><td class="mono">#0F2A44</td><td>14,63 : 1 · AAA</td></tr>
+        <tr><td>Secondary · Pressed</td><td class="mono">#F2F4F7, viền #0F2A44</td><td class="mono">#0F2A44</td><td>13,28 : 1 · AAA</td></tr>
+        <tr><td>Ghost · Default / Pressed</td><td class="mono">trong suốt / #EEF2F6</td><td class="mono">#0F2A44</td><td>≥ 13 : 1 · AAA</td></tr>
+        <tr><td>* · Disabled</td><td class="mono"><span class="dot" style="background:#E3E8EE"></span>#E3E8EE, không bóng</td><td class="mono">#7A8899</td><td>2,93 : 1 · được miễn (WCAG 1.4.3)</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <!-- 6 Chat banner -->
+  <div class="spec">
+    <div>
+      <div class="cn">Chat/SafetyBanner</div><h4>6. Banner cảnh báo trong chat</h4>
+      <p class="desc"><b>Pinned</b> luôn ghim ở đầu cuộc trò chuyện. <b>Inline</b> tự hiện ngay dưới tin nhắn có dấu hiệu kéo giao dịch ra ngoài, như số tài khoản, “chuyển khoản trước”, link lạ hay số Zalo.</p>
+      <div class="fg"><b class="h">Auto Layout</b><ul>
+        <li>Pinned: <b>Horizontal</b>, Fill width, padding 10/12, gap 8, align top, radius <code>radius/md</code>, fill <code>bg/info</code>. Icon shield 18 và chữ <code>Body/Small</code>, có link “Tìm hiểu”.</li>
+        <li>Inline: <b>Vertical</b>, Fill width, padding 14 (trái 18), gap 8, radius <code>radius/md</code>, fill <code>bg/warning</code>. Vạch trái 4px màu <code>orange/500</code> tạo bằng Stroke Left (Individual strokes) hoặc Inner shadow X=4.</li>
+        <li>Inline gồm 3 phần: <code>Title</code> (Horizontal, gap 8: icon alert 20 màu <code>text/warning</code> và chữ <code>Body/Strong</code>), <code>Body</code> (<code>Body/Small</code>), <code>Actions</code> (Horizontal, gap 8: Button Primary S và Button Ghost S).</li>
+      </ul></div>
+    </div>
+    <div>
+      <table class="t"><thead><tr><th>Property</th><th>Loại</th><th>Giá trị</th><th>Mặc định</th></tr></thead><tbody>
+        <tr><td class="mono">Type</td><td>Variant</td><td class="mono">Pinned · Inline</td><td class="mono">Pinned</td></tr>
+        <tr><td class="mono">Show actions</td><td>Boolean</td><td>Chỉ áp dụng cho Inline</td><td class="mono">true</td></tr>
+        <tr><td class="mono">Title</td><td>Text</td><td>Giao dịch ngoài ReRally không được bảo vệ</td><td>—</td></tr>
+        <tr><td class="mono">Body</td><td>Text</td><td>Nếu chuyển khoản trực tiếp, bạn sẽ không được giữ tiền 48 giờ và không thể mở tranh chấp.</td><td>—</td></tr>
+      </tbody></table>
+      <div class="fg" style="background:#FFF;border-color:var(--n-100)"><b class="h">Vì sao dùng cam nhạt, không dùng đỏ?</b><ul>
+        <li>Màu đỏ đã dành cho trạng thái “Tạm khóa”. Cảnh báo chung dùng nền <code>orange/100</code> (#FFF1E6) với chữ navy (13,22 : 1) và icon <code>orange/700</code>.</li>
+        <li>Giọng văn kiểu bạn cùng sân: nói rõ hậu quả, không đe dọa, và luôn đưa lối đi an toàn (“Mua với Safe Pay”).</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- 7 Price bar -->
+  <div class="spec">
+    <div>
+      <div class="cn">Pricing/RangeBar</div><h4>7. Thanh gợi ý giá</h4>
+      <p class="desc">Dải giá chia 3 vùng bằng nhau: <b>Rẻ</b> (dưới mức gợi ý) · <b>Hợp lý</b> (trong khoảng gợi ý, dựa trên dữ liệu tin rao) · <b>Cao</b>. Chấm tròn đánh dấu giá rao. Người bán thấy nhãn “Giá của bạn”, người mua thấy “Giá rao”.</p>
+      <div class="fg"><b class="h">Auto Layout</b><ul>
+        <li>Container: <b>Vertical</b>, Fill width, padding 16, gap 0. Gồm <code>Header</code> (Horizontal, Space between: tiêu đề <code>Heading/H3</code> và chip kết luận) và <code>Track</code>.</li>
+        <li><code>Track</code>: <b>Horizontal</b>, Fill width, height 8, gap 2, gồm 3 Rectangle <b>Fill container</b>. Hai đầu bo 4.</li>
+        <li><code>Marker</code> (20×20, viền trắng 3, <code>Elevation/2</code>) và <code>Tooltip</code> đặt <b>Absolute position</b> trên Track, constraint <b>Scale</b> theo chiều ngang. Trong variant, đặt marker ở 1/6, 1/2 và 5/6.</li>
+        <li>Nhãn mốc giá thấp và cao (<code>Caption</code>) đặt Absolute tại 1/3 và 2/3, bên dưới track.</li>
+      </ul></div>
+    </div>
+    <div>
+      <table class="t"><thead><tr><th>Property</th><th>Loại</th><th>Giá trị</th><th>Mặc định</th></tr></thead><tbody>
+        <tr><td class="mono">Position</td><td>Variant</td><td class="mono">Low · Fair · High</td><td class="mono">Fair</td></tr>
+        <tr><td class="mono">Context</td><td>Variant</td><td class="mono">Seller · Buyer</td><td class="mono">Seller</td></tr>
+        <tr><td class="mono">Low price · High price</td><td>Text</td><td>Mốc giá gợi ý [MẪU]</td><td>—</td></tr>
+      </tbody></table>
+      <table class="t" style="margin-top:14px"><thead><tr><th>Position</th><th>Vùng</th><th>Chip kết luận</th><th>Gợi ý câu chữ</th></tr></thead><tbody>
+        <tr><td class="mono">Low</td><td class="mono"><span class="dot" style="background:#D7E6F7"></span>#D7E6F7</td><td><span class="vd lo">Thấp hơn gợi ý</span></td><td>Người bán: “Dễ bán nhanh”. Người mua: “Giá tốt”</td></tr>
+        <tr><td class="mono">Fair</td><td class="mono"><span class="dot" style="background:#C8F31D"></span>#C8F31D</td><td><span class="vd mid">Hợp lý</span></td><td>“Trong khoảng giá các tin tương tự”</td></tr>
+        <tr><td class="mono">High</td><td class="mono"><span class="dot" style="background:#FFE2CC"></span>#FFE2CC</td><td><span class="vd hi">Cao hơn gợi ý</span></td><td>Người bán: “Có thể bán chậm hơn”</td></tr>
+      </tbody></table>
+      <div class="fg" style="background:#FFF;border-color:var(--n-100)"><b class="h">Ghi chú</b><ul>
+        <li>Vùng “Cao” không dùng đỏ, vì giá cao không phải lỗi và màu đỏ đã dành cho “Tạm khóa”.</li>
+        <li>Mốc giá trên thanh là [MẪU] cho đến khi nhóm có dữ liệu khảo sát tin rao thật.</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <!-- 8 Tab bar -->
+  <div class="spec">
+    <div>
+      <div class="cn">Navigation/TabBar</div><h4>8. Thanh điều hướng dưới</h4>
+      <p class="desc">5 tab: Trang chủ · Tìm kiếm · <b>Đăng bán</b> · Đơn hàng · Tài khoản. Nút Đăng bán là hình tròn cam 56px nổi lên trên thanh, vì đăng bán là hành động quan trọng nhất của sàn C2C.</p>
+      <div class="fg"><b class="h">Auto Layout</b><ul>
+        <li>TabBar: <b>Horizontal</b>, Fixed 390×84, padding top 8, bottom 26 (safe area), gap 0. Fill trắng, stroke Top 1 màu <code>border/default</code>. <b>Tắt Clip content</b> để nút Đăng bán tràn lên trên.</li>
+        <li><code>.Tab/Item</code>: <b>Vertical</b>, Fill container, gap 4, align top-center. Icon 24 (instance swap) và chữ <code>Caption/Tab</code>. Badge số đặt Absolute ở góc phải trên của icon.</li>
+        <li><code>.Tab/Sell</code>: Vertical, Fill container. Hình tròn 56 (<code>radius/full</code>, viền trắng 4, <code>Elevation/CTA</code>) đặt <b>Absolute</b> với y = −30, và chữ “Đăng bán” có margin top 28.</li>
+        <li>Indicator của tab đang chọn: Rectangle 24×3 navy, Absolute ở mép trên.</li>
+      </ul></div>
+    </div>
+    <div>
+      <table class="t"><thead><tr><th>Component</th><th>Property</th><th>Giá trị</th></tr></thead><tbody>
+        <tr><td class="mono">Navigation/TabBar</td><td class="mono">Active</td><td class="mono">Home · Search · Sell · Orders · Account</td></tr>
+        <tr><td class="mono">.Tab/Item</td><td class="mono">State</td><td class="mono">Default · Active</td></tr>
+        <tr><td></td><td class="mono">Badge</td><td>Boolean + Text (số đơn)</td></tr>
+        <tr><td></td><td class="mono">Icon · Label</td><td>Instance swap · Text</td></tr>
+        <tr><td class="mono">.Tab/Sell</td><td class="mono">State</td><td class="mono">Default · Pressed</td></tr>
+      </tbody></table>
+      <table class="t" style="margin-top:14px"><thead><tr><th>Phần tử</th><th>Màu</th><th>Tương phản</th></tr></thead><tbody>
+        <tr><td>Tab chưa chọn (icon + chữ 11px)</td><td class="mono">#5B6B7D trên #FFFFFF</td><td>5,46 : 1 · AA</td></tr>
+        <tr><td>Tab đang chọn</td><td class="mono">#0F2A44, chữ SemiBold</td><td>14,63 : 1 · AAA</td></tr>
+        <tr><td>Nút Đăng bán</td><td class="mono">Icon #0F2A44 trên #FF7A1A</td><td>5,61 : 1 · AA</td></tr>
+        <tr><td>Badge số</td><td class="mono">#FFFFFF trên #B42318</td><td><span data-cr="#FFFFFF|#B42318"></span></td></tr>
+      </tbody></table>
+      <div class="fg" style="background:#FFF;border-color:var(--n-100)"><b class="h">Ghi chú</b><ul>
+        <li>Không dùng xám #8494A7 cho chữ tab (3,10 : 1, không đạt AA với chữ 11px). Màu này chỉ dùng cho icon trang trí hoặc viền.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ---------- độ tương phản WCAG ---------- */
+function lum(h){const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function cr(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+const f2=n=>n.toFixed(2).replace('.',',');
+function verdict(r,exempt){
+  if(exempt) return '<span class="mid-tag">Được miễn</span>';
+  if(r>=7) return '<span class="ok-tag">AAA</span>';
+  if(r>=4.5) return '<span class="ok-tag">AA</span>';
+  if(r>=3) return '<span class="mid-tag">Chỉ chữ lớn / icon</span>';
+  return '<span class="no-tag">Không đạt</span>';
+}
+
+/* Swatch */
+document.querySelectorAll('.sw').forEach(s=>{
+  const hex=s.dataset.hex, fg=s.dataset.fg||(cr('#0F2A44',hex)>=cr('#FFFFFF',hex)?'#0F2A44':'#FFFFFF');
+  s.innerHTML=`<div class="chip-c" style="background:${hex};color:${fg}">Aa<small>${f2(cr(fg,hex))} : 1</small></div><div class="meta"><b>${s.dataset.n}</b><span>${hex}</span><br>${s.dataset.u}</div>`;
+});
+document.querySelectorAll('[data-cr]').forEach(e=>{const [a,b]=e.dataset.cr.split('|');const r=cr(a,b);e.innerHTML=f2(r)+' : 1 · '+(r>=7?'AAA':r>=4.5?'AA':'—');});
+
+/* Bảng token semantic */
+const SEM=[
+ ['Nền & bề mặt'],
+ ['bg/app','#F2F4F7','neutral/50','Nền mọi màn hình'],
+ ['bg/surface','#FFFFFF','neutral/0','Card, sheet, tab bar, thanh CTA'],
+ ['bg/brand','#0F2A44','navy/900','Header trang chủ, thẻ Safe Pay, thẻ Ví'],
+ ['bg/accent','#C8F31D','lime/500','Banner slogan, huy hiệu hạng A, vùng giá Hợp lý'],
+ ['bg/info','#E4EEF8','navy/100','Ghi chú thông tin, banner chat Pinned'],
+ ['bg/warning','#FFF1E6','orange/100','Banner cảnh báo chat Inline'],
+ ['bg/pressed','#EEF2F6','—','Ghost button khi nhấn, hàng menu khi nhấn'],
+ ['Chữ & icon'],
+ ['text/primary','#0F2A44','navy/900','Tiêu đề, nội dung chính, số tiền'],
+ ['text/secondary','#5B6B7D','neutral/600','Mô tả, caption, tab chưa chọn'],
+ ['text/on-brand','#FFFFFF','neutral/0','Chữ trên nền navy'],
+ ['text/accent-on-brand','#C8F31D','lime/500','Icon, số liệu nhấn trên nền navy'],
+ ['text/on-accent','#0F2A44','navy/900','Chữ trên nền xanh chanh (bắt buộc)'],
+ ['text/on-cta','#0F2A44','navy/900','Chữ và icon trên nút cam'],
+ ['text/warning','#C2410C','orange/700','Icon và chữ cảnh báo màu cam trên nền sáng'],
+ ['text/disabled','#7A8899','neutral/500','Chữ nút Disabled (được miễn WCAG)'],
+ ['icon/muted','#8494A7','neutral/400','Chỉ dùng cho icon trang trí, không dùng cho chữ'],
+ ['Hành động'],
+ ['action/primary','#FF7A1A','orange/500','Nền nút Primary, nút Đăng bán'],
+ ['action/primary-pressed','#F26A0A','orange/600','Nút Primary khi nhấn'],
+ ['action/disabled','#E3E8EE','neutral/100','Nền nút Disabled'],
+ ['border/default','#E3E8EE','neutral/100','Đường kẻ chia, viền tab bar'],
+ ['border/strong','#CFD8E2','neutral/200','Viền nút Secondary, ô nhập, radio'],
+ ['border/focus','#0F2A44','navy/900','Ô nhập đang focus, lựa chọn đang bật'],
+ ['Trạng thái tiền'],
+ ['money/held/bg · fg · dot','#FFF3C4 · #8A5D00 · #F2B705','yellow/100 · 800 · 500','Chip “Đang giữ”, vòng bước hiện tại, ghi chú tiền đang giữ'],
+ ['money/released/bg · fg · dot','#DDF7E6 · #13753A · #22A355','green/100 · 800 · 500','Chip “Đã giải ngân”, tiến trình hoàn tất'],
+ ['money/locked/bg · fg · dot','#FDE4E1 · #B42318 · #E5372B','red/100 · 800 · 500','Chip “Tạm khóa – tranh chấp”, bước bị khóa, badge số trên tab'],
+ ['Hạng tình trạng'],
+ ['grade/a/bg · fg','#C8F31D · #0F2A44','lime/500 · navy/900','Hạng A'],
+ ['grade/b/bg · fg','#D7E6F7 · #0F2A44','blue/100 · navy/900','Hạng B, vùng giá Rẻ'],
+ ['grade/c/bg · fg','#FFE2CC · #8A3A00','peach/100 · brown/800','Hạng C, vùng giá Cao']
+];
+document.querySelector('#semTable tbody').innerHTML=SEM.map(r=>r.length===1?`<tr class="grp"><td colspan="4">${r[0]}</td></tr>`:
+ `<tr><td class="mono">${r[0]}</td><td class="mono">${r[1].split(' · ').map(h=>`<span class="dot" style="background:${h}"></span>`).join('')}${r[1]}</td><td class="mono">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+/* Bảng tương phản */
+const CR=[
+ ['#0F2A44','#FFFFFF','Chữ chính trên card'],
+ ['#0F2A44','#F2F4F7','Chữ chính trên nền app'],
+ ['#5B6B7D','#FFFFFF','Chữ phụ, tab chưa chọn'],
+ ['#5B6B7D','#F2F4F7','Chữ phụ trên nền app'],
+ ['#FFFFFF','#0F2A44','Chữ trên header và thẻ navy'],
+ ['#C8F31D','#0F2A44','Chữ hoặc icon xanh chanh trên navy'],
+ ['#0F2A44','#C8F31D','<b>Chữ trên nền xanh chanh: BẮT BUỘC dùng Navy</b>'],
+ ['#FFFFFF','#C8F31D','CẤM: chữ trắng trên xanh chanh'],
+ ['#5B6B7D','#C8F31D','CẤM: chữ xám trên xanh chanh (cả chữ phụ cũng dùng Navy)'],
+ ['#0F2A44','#FF7A1A','<b>Chữ nút Primary: dùng Navy</b>'],
+ ['#FFFFFF','#FF7A1A','CẤM: chữ trắng trên nút cam (16px đậm chưa đủ “chữ lớn”)'],
+ ['#0F2A44','#F26A0A','Nút Primary khi nhấn'],
+ ['#FF7A1A','#FFFFFF','CẤM dùng làm màu chữ. Chỉ dùng làm nền nút hoặc mảng trang trí'],
+ ['#C2410C','#FFFFFF','Chữ hoặc icon cảnh báo màu cam'],
+ ['#0F2A44','#FFF1E6','Chữ trong banner cảnh báo chat'],
+ ['#8A5D00','#FFF3C4','Chip Đang giữ'],
+ ['#13753A','#DDF7E6','Chip Đã giải ngân'],
+ ['#B42318','#FDE4E1','Chip Tạm khóa'],
+ ['#0F2A44','#D7E6F7','Huy hiệu hạng B, chip giá Rẻ'],
+ ['#8A3A00','#FFE2CC','Huy hiệu hạng C, chip giá Cao'],
+ ['#FFFFFF','#B42318','Badge số trên tab'],
+ ['#8494A7','#FFFFFF','Chỉ cho icon hoặc viền (đồ họa cần ≥ 3 : 1). Không dùng cho chữ'],
+ ['#7A8899','#E3E8EE','Nút Disabled','exempt']
+];
+document.querySelector('#crTable tbody').innerHTML=CR.map(([fg,bg,u,ex])=>{const r=cr(fg,bg);
+ return `<tr><td><span class="smp" style="background:${bg};color:${fg}">Tiền an toàn</span></td><td class="mono"><span class="dot" style="background:${fg}"></span>${fg}</td><td class="mono"><span class="dot" style="background:${bg}"></span>${bg}</td><td class="mono"><b>${f2(r)}</b></td><td>${verdict(r,ex)}</td><td>${u}</td></tr>`}).join('');
+
+/* Typography */
+const TY=[
+ ['Display/Amount','Be Vietnam Pro',28,700,36,'-0.5','Số tiền lớn (thẻ tiền, ví)','1.210.000đ'],
+ ['Heading/H1','Be Vietnam Pro',24,700,32,'0','Tiêu đề màn trạng thái, câu hỏi lớn','Tiền của bạn đang được giữ an toàn'],
+ ['Heading/H2','Be Vietnam Pro',18,700,26,'0','Tiêu đề section','Gần bạn · nhận tại sân'],
+ ['Heading/H3','Be Vietnam Pro',16,700,24,'0','Tiêu đề card, header điều hướng, giá trên card','Thanh toán an toàn với Safe Pay'],
+ ['Body/Regular','Inter',15,400,22,'0','Nội dung chính, mô tả trong radio','Người bán chỉ nhận tiền khi bạn xác nhận đã nhận hàng.'],
+ ['Body/Strong','Inter',15,600,22,'0','Nhấn mạnh trong câu, tên mục','Nhận tại sân'],
+ ['Body/Small','Inter',13,400,20,'0','Mô tả phụ, tên sản phẩm trên card, ghi chú','Đặt một tờ giấy ghi mã tin và ngày hôm nay cạnh vợt.'],
+ ['Caption','Inter',12,400,16,'0','Khu vực, thời gian, chú thích','Cầu Giấy · Hôm nay 18:00'],
+ ['Caption/Tab','Inter',11,500,14,'0','Nhãn tab bar, nhãn bước tiến trình','Đơn hàng'],
+ ['Label/Chip','Inter',13,600,16,'0','Chip lọc, chip trạng thái tiền','Đang giữ'],
+ ['Button/Large','Be Vietnam Pro',16,700,24,'0','Nút L, M','Mua với Safe Pay'],
+ ['Button/Small','Be Vietnam Pro',14,700,20,'0','Nút S, liên kết hành động','Báo cáo']
+];
+document.getElementById('typeSpec').innerHTML=TY.map(t=>`<div class="ty"><div class="nm">${t[0]}</div><div style="font-family:${t[1]==='Inter'?'var(--b)':'var(--h)'};font-size:${t[2]}px;font-weight:${t[3]};line-height:${t[4]}px;letter-spacing:${t[5]}px">${t[7]}</div><div class="sp">${t[1]} · ${t[3]===700?'Bold':t[3]===600?'SemiBold':t[3]===500?'Medium':'Regular'} ${t[3]}<br>${t[2]} / ${t[4]}</div></div>`).join('');
+document.querySelector('#typeTable tbody').innerHTML=TY.map(t=>`<tr><td class="mono">${t[0]}</td><td>${t[1]}</td><td class="mono">${t[2]}</td><td class="mono">${t[3]} ${t[3]===700?'Bold':t[3]===600?'SemiBold':t[3]===500?'Medium':'Regular'}</td><td class="mono">${t[4]} (${(t[4]/t[2]).toFixed(2)}×)</td><td class="mono">${t[5]==='0'?'0':t[5]+'px'}</td><td>${t[6]}</td></tr>`).join('');
+
+/* Spacing */
+document.getElementById('spaceSpec').innerHTML=[['xxs',4],['xs',8],['sm',12],['md',16],['lg',24],['xl',32],['2xl',48]].map(([n,v])=>`<div class="spc"><b>space/${n}</b><i style="width:${v*3}px"></i>${v}</div>`).join('');
+
+/* Progress */
+const STEPS=['Đã thanh toán','Người bán đã gửi','Đã nhận hàng','Kiểm tra 48h','Giải ngân'];
+function prog(at,mode){
+  const cls=mode==='lock'?'lock':at>=5?'ok':'';
+  return `<div class="prog ${cls}">`+STEPS.map((l,i)=>{
+    const st=i<at?'done':i===at?'cur':'todo';
+    const dot=i<at?'<svg class="i"><use href="#i-check"/></svg>':(mode==='lock'&&i===at?'!':i+1);
+    const lab=mode==='lock'&&i===at?'Tạm khóa':l;
+    return `<div class="ps ${st}"><span class="ln"><i></i><span class="pd">${dot}</span><i></i></span><span class="pl">${lab}</span></div>`}).join('')+`</div>`;
+}
+const PV=[[1,'','Progress=1'],[2,'','Progress=2'],[3,'','Progress=3'],[4,'','Progress=4'],[5,'','Progress=5'],[3,'lock','Progress=3 · State=Dispute']];
+const pHTML=PV.map(([a,m,l])=>`<div>${prog(a,m)}<div class="lbl"><b>${l}</b></div></div>`).join('');
+document.getElementById('progDemo').innerHTML=pHTML;
+document.getElementById('progSpec').innerHTML=pHTML;
+
+/* Price bar */
+const PB=[['Low','lo','Thấp hơn gợi ý',1/6],['Fair','mid','Hợp lý',1/2],['High','hi','Cao hơn gợi ý',5/6]];
+document.getElementById('pbarDemo').innerHTML=PB.map(([n,c,t,p])=>`<div><div class="pbar-w"><div class="pbar-h"><b>Gợi ý giá · Hạng B</b><span class="vd ${c}">${t}</span></div>
+ <div class="trk"><i></i><i></i><i></i><span class="tip" style="left:${p*100}%">Giá của bạn</span><span class="mk" style="left:${p*100}%"></span>
+ <span class="bl" style="left:33.3%">770.000đ</span><span class="bl" style="left:66.6%">940.000đ</span></div>
+ <div class="row" style="display:flex;justify-content:space-between;font:400 11px var(--b);color:var(--n-600)"><span>Rẻ</span><span>Hợp lý</span><span>Cao</span></div></div>
+ <div class="lbl">Position=<b>${n}</b> · mốc giá [MẪU]</div></div>`).join('');
+
+/* Tab bar */
+function tabbar(active,badge){
+  const T=[['home','i-home','Trang chủ'],['search','i-search','Tìm kiếm'],['sell','',''],['orders','i-receipt','Đơn hàng'],['me','i-user','Tài khoản']];
+  return `<div class="tabbar">`+T.map(([k,ic,l])=>k==='sell'
+   ?`<div class="tab sell ${active==='sell'?'on':''}"><span class="fab"><svg class="i"><use href="#i-plus"/></svg></span><span class="t">Đăng bán</span></div>`
+   :`<div class="tab ${active===k?'on':''}"><svg class="i"><use href="#${ic}"/></svg>${l}${k==='orders'&&badge?'<span class="cnt">2</span>':''}</div>`).join('')+`</div>`;
+}
+document.getElementById('tab1').innerHTML=tabbar('home',true);
+document.getElementById('tab2').innerHTML=tabbar('sell',false);
+</script>
+</body>
+</html>

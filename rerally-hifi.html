@@ -1,0 +1,1915 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReRally – UI hi-fi (Bước 3 · INE3060)</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===================== TOKEN (khớp rerally-design-system.html) ===================== */
+:root{
+  --navy:#0F2A44;--lime:#C8F31D;--orange:#FF7A1A;--orange-p:#F26A0A;--orange-700:#C2410C;--orange-100:#FFF1E6;
+  --bg:#F2F4F7;--white:#fff;--info:#E4EEF8;--pressed:#EEF2F6;
+  --ink:#0F2A44;--muted:#5B6B7D;--icon:#8494A7;--line:#E3E8EE;--strong:#CFD8E2;--dis:#7A8899;
+  --hold:#8A5D00;--hold-bg:#FFF3C4;--hold-dot:#F2B705;
+  --ok:#13753A;--ok-bg:#DDF7E6;--ok-dot:#22A355;
+  --lock:#B42318;--lock-bg:#FDE4E1;--lock-dot:#E5372B;
+  --gb:#D7E6F7;--gc:#FFE2CC;--gc-fg:#8A3A00;
+  --e1:0 1px 2px rgba(15,42,68,.06),0 1px 3px rgba(15,42,68,.08);
+  --e2:0 4px 12px rgba(15,42,68,.12);
+  --e3:0 12px 32px rgba(15,42,68,.18);
+  --ecta:0 6px 16px rgba(255,122,26,.28);
+  --h:'Be Vietnam Pro',system-ui,sans-serif;--b:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+p,h1,h2,h3,h4{margin:0}
+body{margin:0;font-family:var(--b);color:var(--ink);background:#C9D2DC}
+button{font-family:inherit;color:inherit}
+
+/* ===================== THANH CÔNG CỤ TRANG ===================== */
+.tb{position:sticky;top:0;z-index:200;background:var(--navy);color:#fff;display:flex;align-items:center;gap:24px;padding:12px 24px;flex-wrap:wrap}
+.tb .brand{display:flex;gap:12px;align-items:center}
+.tb .brand svg{width:40px;height:40px}
+.tb .brand b{font:700 18px/24px var(--h);display:block}
+.tb .brand span{font-size:12px;opacity:.75}
+.tb nav{display:flex;gap:4px;flex-wrap:wrap}
+.tb nav a{color:#fff;text-decoration:none;font:500 13px/16px var(--b);padding:8px 12px;border-radius:999px}
+.tb nav a:hover{background:rgba(255,255,255,.12)}
+.zm{margin-left:auto;display:flex;gap:4px;align-items:center;font-size:12px}
+.zm button{border:0;background:rgba(255,255,255,.12);color:#fff;font:600 12px var(--b);height:32px;padding:0 12px;border-radius:8px;cursor:pointer}
+.zm button.on{background:var(--lime);color:var(--navy)}
+
+/* ===================== CANVAS ===================== */
+.canvas{padding:64px 64px 96px;zoom:var(--z,.5);width:max-content}
+.rowh{display:flex;align-items:flex-end;gap:24px;margin:0 0 32px}
+.rowh .k{width:88px;height:88px;border-radius:24px;background:var(--navy);color:var(--lime);display:grid;place-items:center;font:700 48px var(--h)}
+.rowh h2{font:700 48px/56px var(--h)}
+.rowh p{font-size:24px;line-height:32px;color:#33475C;margin-top:4px}
+.strip{display:flex;gap:48px;align-items:flex-start;margin-bottom:128px}
+.fr{margin:0;flex:none;width:390px;position:relative}
+.fr figcaption{margin-bottom:16px;height:96px}
+.fr figcaption b{font:700 20px/28px var(--h);display:block}
+.fr figcaption code{font:500 14px/20px ui-monospace,Consolas,monospace;color:#33475C}
+.fr figcaption .star{display:inline-block;background:var(--orange);color:var(--navy);font:700 12px/16px var(--b);padding:4px 8px;border-radius:6px;margin-left:8px;vertical-align:3px}
+.fr figcaption .ov{display:inline-block;background:var(--navy);color:#fff;font:600 12px/16px var(--b);padding:4px 8px;border-radius:6px;margin-left:8px;vertical-align:3px}
+.pair{position:absolute;left:0;top:-44px;height:28px;border-top:3px solid var(--navy);border-left:3px solid var(--navy);border-right:3px solid var(--navy);border-radius:8px 8px 0 0;font:700 16px var(--h);color:var(--navy);text-align:center;padding-top:0}
+.pair span{position:relative;top:-14px;background:#C9D2DC;padding:0 12px}
+.sep{flex:none;width:4px;align-self:stretch;background:rgba(15,42,68,.2);border-radius:2px;margin:0 8px}
+
+/* ===================== KHUNG ĐIỆN THOẠI 390×844 ===================== */
+.ph{position:relative;width:390px;height:844px;border-radius:24px;overflow:hidden;background:var(--bg);box-shadow:0 2px 4px rgba(15,42,68,.1),0 24px 48px rgba(15,42,68,.18)}
+.sbar{position:absolute;inset:0 0 auto 0;height:47px;display:flex;justify-content:space-between;align-items:center;padding:4px 28px 0 44px;font:600 16px var(--b);z-index:50;color:var(--ink);pointer-events:none}
+.sbar .ic{display:flex;gap:6px;align-items:center}
+.sbar svg{height:12px;fill:currentColor}
+.ph.dark .sbar{color:#fff}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--navy);z-index:50}
+.ph.dark .homebar{background:#fff}
+.screen{position:absolute;inset:0;padding-top:47px;display:flex;flex-direction:column;background:var(--bg)}
+.body{flex:1;overflow:hidden;padding-bottom:24px;position:relative}
+.body>.scroll{position:relative}
+.hd{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px;background:var(--bg)}
+.hd h1{font:700 16px/24px var(--h);text-align:center;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer;border-radius:12px;flex:none;position:relative}
+.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.i.s20{width:20px;height:20px}.i.s16{width:16px;height:16px}.i.s14{width:14px;height:14px}
+.cta{flex:none;padding:12px 16px 34px;background:#fff;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap}
+.cta.stack{flex-direction:column;gap:8px}
+.cta.stack .btn{flex:none;width:100%}
+.has-tabs .cta{padding-bottom:12px}
+
+/* Tab bar – Navigation/TabBar */
+.tabs{flex:none;height:84px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:0 0 26px;position:relative;z-index:5}
+.tabs>span{display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:4px;font:500 11px/14px var(--b);color:var(--muted);position:relative}
+.tabs>span.on{color:var(--navy);font-weight:600}
+.tabs>span.on:not(.sell)::before{content:"";position:absolute;top:-1px;width:24px;height:3px;border-radius:0 0 3px 3px;background:var(--navy)}
+.tabs>span.on .i{stroke-width:2.4}
+.tabs .sell{color:var(--navy);font-weight:600}
+.tabs .plus{width:56px;height:56px;border-radius:50%;background:var(--orange);color:var(--navy);display:grid;place-items:center;border:4px solid #fff;box-shadow:var(--ecta);margin-top:-36px}
+.tabs .sell.on .plus{background:var(--orange-p)}
+.tabs .plus .i{width:28px;height:28px;stroke-width:2.6}
+.tabs .nb{position:absolute;top:4px;left:calc(50% + 4px);min-width:16px;height:16px;border-radius:8px;background:var(--lock);color:#fff;font:600 10px/16px var(--b);text-align:center;padding:0 4px}
+
+/* ===================== COMPONENT ===================== */
+/* Button */
+.btn{height:52px;border-radius:12px;border:0;font:700 16px/24px var(--h);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;white-space:nowrap;flex:1}
+.btn .i{width:20px;height:20px}
+.btn-p{background:var(--orange);color:var(--navy);box-shadow:var(--ecta)}
+.btn-p:active{background:var(--orange-p);box-shadow:none}
+.btn-p.dis,.btn.dis{background:var(--line);color:var(--dis);box-shadow:none;border:0}
+.btn-s{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--strong)}
+.btn-g{background:transparent;color:var(--navy)}
+.btn-g.on-dark{color:#fff}
+.btn.m{height:44px;padding:0 16px}
+.btn.sm{height:36px;padding:0 12px;border-radius:10px;font:700 14px/20px var(--h);flex:none;gap:4px}
+.btn.sm .i{width:16px;height:16px}
+.btn.hug{flex:none}
+.btn.btn-sq{flex:0 0 52px;width:52px;padding:0}
+
+.lnk{background:none;border:0;color:var(--navy);font:600 13px/20px var(--b);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
+/* Card, section */
+.card{background:#fff;border-radius:16px;box-shadow:var(--e1);padding:16px;margin:12px 16px 0}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:24px 16px 12px}
+.sec h2{font:700 18px/26px var(--h)}
+.sec a{font-size:13px;line-height:20px;color:var(--muted)}
+.h3{font:700 16px/24px var(--h)}
+.h2{font:700 18px/26px var(--h)}
+.h1{font:700 24px/32px var(--h)}
+.amt{font:700 28px/36px var(--h);letter-spacing:-.3px}
+.body15{font-size:15px;line-height:22px}
+.strong{font-weight:600}
+.sm{font-size:13px;line-height:20px}
+.xs{font-size:12px;line-height:16px}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px}
+.row.g8{gap:8px}.row.g4{gap:4px}
+.grow{flex:1;min-width:0}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+.mau{font-style:normal;font:600 10px/12px var(--b);color:var(--muted);margin-left:4px;letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
+.on-dark .mau{color:rgba(255,255,255,.7)}
+.divider{height:1px;background:var(--line);margin:12px 0}
+/* Money/Chip */
+.money{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font:600 13px/16px var(--b);white-space:nowrap;flex:none}
+.money::before{content:"";width:8px;height:8px;border-radius:50%}
+.money.s{height:22px;padding:0 8px;gap:4px;font-size:12px}.money.s::before{width:6px;height:6px}
+.money.hold{background:var(--hold-bg);color:var(--hold)}.money.hold::before{background:var(--hold-dot)}
+.money.ok{background:var(--ok-bg);color:var(--ok)}.money.ok::before{background:var(--ok-dot)}
+.money.lock{background:var(--lock-bg);color:var(--lock)}.money.lock::before{background:var(--lock-dot)}
+/* Badge/Grade + Badge/Verified + tag */
+.gr{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;font:800 15px var(--h);flex:none}
+.gr.s{width:22px;height:22px;border-radius:6px;font-size:12px}
+.gr.A{background:var(--lime);color:var(--navy)}
+.gr.B{background:var(--gb);color:var(--navy)}
+.gr.C{background:var(--gc);color:var(--gc-fg)}
+.grl{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:8px;font:700 13px/16px var(--h)}
+.grl.A{background:var(--lime)}.grl.B{background:var(--gb)}.grl.C{background:var(--gc);color:var(--gc-fg)}
+.vfd{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:6px;font:600 12px/16px var(--b);white-space:nowrap}
+.vfd .i{width:14px;height:14px;stroke-width:2.6}
+.vfd.solid{background:var(--navy);color:#fff}
+.vfd.soft{background:var(--info);color:var(--navy)}
+.tag{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 12px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--strong);font:500 12px/16px var(--b);color:var(--navy);white-space:nowrap}
+.tag .i{width:14px;height:14px}
+/* Chip lọc */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow:hidden;padding:0 16px}
+.chip{height:36px;padding:0 16px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1px var(--strong);background:#fff;font:500 13px/16px var(--b);color:var(--ink);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;flex:none}
+.chip.on{background:var(--navy);box-shadow:none;color:#fff}
+.chip .i{width:16px;height:16px}
+/* key-value */
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:22px;padding:4px 0}
+.kv>span:first-child{color:var(--muted)}
+.kv b{font-weight:600;text-align:right}
+.kv.tot{border-top:1px dashed var(--strong);margin-top:8px;padding-top:12px;font:700 16px/24px var(--h)}
+.kv.tot>span:first-child{color:var(--ink)}
+.kv .free{color:var(--ok);font-weight:600}
+/* Notice */
+.notice{display:flex;gap:8px;padding:12px;border-radius:12px;font-size:13px;line-height:20px;margin:12px 16px 0;color:var(--navy)}
+.notice .i{width:20px;height:20px}
+.notice.hold{background:var(--hold-bg)}.notice.hold .i{color:var(--hold)}
+.notice.lock{background:var(--lock-bg)}.notice.lock .i{color:var(--lock)}
+.notice.info{background:var(--info)}
+.notice.ok{background:var(--ok-bg)}.notice.ok .i{color:var(--ok)}
+.notice.warn{background:var(--orange-100)}.notice.warn .i{color:var(--orange-700)}
+.in-card{margin:12px 0 0}
+/* Order/Progress */
+.prog{display:grid;grid-template-columns:repeat(5,1fr);margin-top:16px}
+.ps{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.ps::before{content:"";position:absolute;top:10.5px;right:50%;width:100%;height:3px;background:var(--strong)}
+.ps:first-child::before{display:none}
+.ps.done::before,.ps.cur::before{background:var(--navy)}
+.pd{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--strong);display:grid;place-items:center;font:700 11px var(--h);color:var(--muted)}
+.pd svg{width:12px;height:12px;stroke-width:3.2}
+.ps.done .pd{background:var(--navy);border-color:var(--navy);color:var(--lime)}
+.prog.hold .ps.cur .pd{border-color:var(--hold-dot);background:var(--hold-bg);color:var(--hold);box-shadow:0 0 0 4px rgba(242,183,5,.22)}
+.prog.lock .ps.cur .pd{border-color:var(--lock-dot);background:var(--lock-bg);color:var(--lock);box-shadow:0 0 0 4px rgba(229,55,43,.22)}
+.prog.lock .ps.cur .pl{color:var(--lock)}
+.prog.ok .ps.done .pd{background:var(--ok-dot);border-color:var(--ok-dot);color:#fff}
+.prog.ok .ps.done::before{background:var(--ok-dot)}
+.pl{font-size:11px;line-height:14px;color:var(--muted);padding:0 2px}
+.ps.cur .pl{color:var(--ink);font-weight:600}
+.pt{font-size:11px;line-height:14px;color:var(--muted);margin-top:-2px}
+/* Toggle, radio card */
+.tg{width:52px;height:32px;border-radius:16px;background:var(--strong);border:0;position:relative;cursor:pointer;flex:none;transition:.2s}
+.tg::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tg.on{background:var(--navy)}
+.tg.on::after{left:24px;background:var(--lime)}
+.rc{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border:0;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:12px;background:#fff;cursor:pointer;margin-top:8px;text-align:left;width:100%;font:inherit;color:inherit}
+.rc .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--strong);flex:none;margin-top:2px}
+.rc.cmp{padding:8px 12px;align-items:center}.rc.cmp .rd{margin-top:0}.rc.cmp .ico{width:36px;height:36px}
+.rc.on{box-shadow:inset 0 0 0 2px var(--navy);background:#fff}
+.rc.on .rd{border:6px solid var(--navy)}
+.rc b{font-size:15px;line-height:22px;font-weight:600;display:block}
+.rc .d{font-size:13px;line-height:20px;color:var(--muted);display:block}
+.rc .ico{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center;flex:none}
+.rc .ico .i{width:20px;height:20px}
+.rc .fee{font:600 13px/20px var(--b);color:var(--muted);white-space:nowrap}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg2 .rc{margin-top:0;flex-direction:column;gap:8px;padding:12px}
+.opt{text-align:left;padding:12px 16px;border-radius:12px;border:0;box-shadow:inset 0 0 0 1.5px var(--line);background:#fff;font:500 15px/22px var(--b);color:var(--ink);cursor:pointer;display:flex;gap:12px;align-items:center;width:100%;margin-top:8px}
+.opt::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--strong);flex:none}
+.opt.on{box-shadow:inset 0 0 0 2px var(--navy)}
+.opt.on::before{border:6px solid var(--navy)}
+.opt.chk::before{border-radius:6px}
+.opt.chk.on::before{border:0;background:var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='%23C8F31D' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.field{display:block;margin-top:12px}
+.field>span{font-size:13px;line-height:20px;color:var(--muted);display:block;margin-bottom:4px}
+.inp{width:100%;min-height:48px;border-radius:12px;border:0;box-shadow:inset 0 0 0 1.5px var(--strong);padding:12px 16px;font:400 15px/22px var(--b);color:var(--ink);background:#fff;outline:none;display:block}
+.inp.foc{box-shadow:inset 0 0 0 2px var(--navy)}
+.av{width:44px;height:44px;border-radius:50%;background:var(--lime);color:var(--navy);display:grid;place-items:center;font:700 15px var(--h);flex:none}
+.av.s{width:32px;height:32px;font-size:12px}
+.av.b{background:var(--gb)}
+/* Hero */
+.hero{text-align:center;padding:16px 24px 0}
+.ring{width:96px;height:96px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center}
+.ring .i{width:48px;height:48px}
+.ring.hold{background:var(--hold-bg);color:var(--hold)}
+.ring.ok{background:var(--ok-bg);color:var(--ok)}
+.ring.lock{background:var(--lock-bg);color:var(--lock)}
+.ring.navy{background:var(--navy);color:var(--lime)}
+.hero h2{font:700 24px/32px var(--h);margin:12px 0 8px}
+.hero p{font-size:15px;line-height:22px;color:var(--muted)}
+/* Timeline */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 16px 40px}
+.tl li::before{content:"";position:absolute;left:11px;top:28px;bottom:4px;width:2px;background:var(--strong)}
+.tl li:last-child{padding-bottom:0}.tl li:last-child::before{display:none}
+.tl.mt16{margin-top:16px}.tl.mt12{margin-top:12px}
+.tl .dot{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid var(--strong)}
+.tl li.done .dot{background:var(--navy);border-color:var(--navy);color:var(--lime)}
+.tl li.done::before{background:var(--navy)}
+.tl.hold li.cur .dot{border-color:var(--hold-dot);background:var(--hold-bg)}
+.tl.lock li.cur .dot{border-color:var(--lock-dot);background:var(--lock-bg)}
+.tl.ok li.cur .dot{border-color:var(--ok-dot);background:var(--ok-bg)}
+.tl .dot svg{width:12px;height:12px;stroke-width:3.2}
+.tl b{font-size:15px;line-height:22px;font-weight:600;display:block}
+.tl .t{font-size:12px;line-height:16px;color:var(--muted)}
+.tl p{font-size:13px;line-height:20px;color:var(--muted);margin-top:4px}
+.tl li.todo b{color:var(--muted);font-weight:500}
+/* Wizard */
+.wz{display:flex;gap:4px;padding:0 16px}
+.wz i{flex:1;height:4px;border-radius:2px;background:var(--strong)}
+.wz i.on{background:var(--navy)}
+.wz-l{padding:8px 16px 0;font-size:12px;line-height:16px;color:var(--muted)}
+.ttl{font:700 24px/32px var(--h);margin:16px 16px 4px}
+.sub{margin:0 16px;font-size:15px;line-height:22px;color:var(--muted)}
+.req{display:inline-flex;align-items:center;height:20px;background:var(--orange-100);color:var(--orange-700);font:600 11px/14px var(--b);padding:0 8px;border-radius:6px;margin-left:8px;vertical-align:2px}
+
+/* Trang chủ */
+.screen.navy-top{background:var(--navy)}
+.navy-top .body{background:linear-gradient(var(--navy) 0 160px,var(--bg) 160px)}
+.home-top{background:var(--navy);color:#fff;padding:0 16px 24px;border-radius:0 0 24px 24px}
+.logo-row{display:flex;justify-content:space-between;align-items:center;height:52px}
+.logo{display:flex;align-items:center;gap:8px;font:700 22px/28px var(--h)}
+.logo svg{width:40px;height:40px}
+.search{display:flex;align-items:center;gap:12px;height:48px;border-radius:12px;background:#fff;color:var(--muted);padding:0 16px;font-size:15px;margin-top:12px}
+.search .i{width:20px;height:20px}
+.sp-banner{margin:16px 16px 0;border-radius:16px;padding:16px;background:var(--lime);color:var(--navy);display:flex;gap:12px;align-items:center}
+.sp-banner>svg{width:48px;height:48px;flex:none}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px}
+.cat{background:#fff;border-radius:16px;padding:12px 4px;text-align:center;font:500 12px/16px var(--b);border:0;color:var(--ink);box-shadow:var(--e1)}
+.cat svg{width:48px;height:48px;display:block;margin:0 auto 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+/* Product/Card */
+.pc{background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--e1)}
+.pimg{height:150px;display:grid;place-items:center;position:relative}
+.pimg>svg{width:112px;height:112px}
+.t1{background:linear-gradient(160deg,#E9F0F7,#D5E1ED)}
+.t2{background:linear-gradient(160deg,#F5F9E2,#E3EEBC)}
+.t3{background:linear-gradient(160deg,#FFF1E6,#FFDFC6)}
+.t4{background:linear-gradient(160deg,#F0F2F5,#DDE2E8)}
+.pimg .gr{position:absolute;top:10px;left:10px}
+.pimg .vfd{position:absolute;bottom:8px;left:8px}
+.spb{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:8px;background:var(--navy);display:grid;place-items:center}
+.spb svg{width:18px;height:18px}
+.pc .info{padding:12px;display:flex;flex-direction:column;gap:4px}
+.pc .nm{font-size:13px;line-height:20px;height:40px;overflow:hidden}
+.pc .pr{font:700 16px/24px var(--h)}
+.loc{font-size:12px;line-height:16px;color:var(--muted);display:flex;gap:4px;align-items:center}
+.loc .i{width:14px;height:14px}
+.lr{display:flex;gap:12px;background:#fff;border-radius:16px;padding:10px;margin:12px 16px 0;box-shadow:var(--e1);align-items:flex-start}
+.lr .pimg{width:104px;height:104px;border-radius:12px;flex:none}
+.lr .pimg>svg{width:80px;height:80px}
+.lr .pimg .gr{top:6px;left:6px}
+.lr .nm{font-size:13px;line-height:20px}
+.lr .pr{font:700 16px/24px var(--h);margin-top:4px}
+
+/* Sheet & modal (overlay) */
+.dim{position:absolute;inset:0;background:rgba(15,42,68,.45);z-index:30}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;z-index:31;display:flex;flex-direction:column;box-shadow:var(--e3)}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--strong);margin:8px auto 4px}
+.sheet .sh{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 0 16px}
+.sheet .sb{padding:0 16px 8px}
+.sheet h4{font:700 16px/24px var(--h);margin:16px 0 8px}
+.sheet h4 small{font:400 12px var(--b);color:var(--muted);margin-left:8px}
+.modal{position:absolute;inset:0;z-index:31;display:flex;align-items:center;justify-content:center;padding:24px}
+.mbox{background:#fff;border-radius:24px;padding:24px;width:100%;box-shadow:var(--e3)}
+.mbox h3{font:700 18px/26px var(--h);margin:16px 0 8px}
+.mbox p{font-size:15px;line-height:22px;color:var(--muted)}
+.mbox .ring{width:64px;height:64px;margin:0}
+.mbox .ring .i{width:32px;height:32px}
+.mbox .acts{display:flex;gap:12px;margin-top:24px}
+.steps3{margin:16px 0 0;padding:0;list-style:none;counter-reset:x}
+.steps3 li{display:flex;gap:12px;font-size:15px;line-height:22px;margin-bottom:12px;align-items:flex-start}
+.steps3 li::before{counter-increment:x;content:counter(x);width:24px;height:24px;border-radius:50%;background:var(--navy);color:var(--lime);font:700 12px/24px var(--h);text-align:center;flex:none}
+
+/* Chi tiết */
+.gal{height:304px;position:relative;overflow:hidden}
+.gal .fb{position:absolute;top:8px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;border:0;color:var(--navy);z-index:2}
+.gal .cnt{position:absolute;bottom:16px;right:16px;background:rgba(15,42,68,.8);color:#fff;font:500 12px/16px var(--b);padding:4px 8px;border-radius:6px}
+.gal .vtag{position:absolute;bottom:16px;left:16px}
+.dots{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.dots i{width:6px;height:6px;border-radius:3px;background:rgba(15,42,68,.25)}
+.dots i.on{width:16px;background:var(--navy)}
+.vphoto{position:absolute;inset:0}
+.vphoto .pd1{position:absolute;left:32px;top:52px;width:184px;height:184px;transform:rotate(-12deg)}
+.paper{position:absolute;right:28px;top:120px;width:148px;padding:12px 12px 16px;background:#FFFDF5;transform:rotate(5deg);box-shadow:0 4px 10px rgba(0,0,0,.18);font:600 20px/28px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive;color:#1E3A8A;background-image:repeating-linear-gradient(#FFFDF5 0 27px,#DCE6F2 27px 28px)}
+.paper small{display:block;font:500 10px/12px var(--b);color:var(--muted);margin-top:4px;font-style:normal}
+.ck-row{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:22px}
+.ck-row:first-child{border-top:0}
+.ck-row .lbl{width:72px;color:var(--muted);flex:none}
+.ck-row .i{width:20px;height:20px;margin-top:1px}
+.ck-row .i.g{color:var(--ok-dot)}.ck-row .i.y{color:var(--hold)}
+.spec{display:grid;grid-template-columns:auto 1fr;column-gap:16px;font-size:15px;line-height:22px}
+.spec>span{padding:8px 0;border-top:1px solid var(--line)}
+.spec>span:nth-child(-n+2){border-top:0}
+.spec>span:nth-child(odd){color:var(--muted)}
+.spec>span:nth-child(even){text-align:right;font-weight:500}
+.sp-card{background:var(--navy);color:#fff}
+.sp-card ul{list-style:none;margin:0;padding:0}
+.sp-card li{display:flex;gap:8px;font-size:13px;line-height:20px;margin-top:8px}
+.sp-card li .i{color:var(--lime);width:16px;height:16px;margin-top:2px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;border-radius:12px;background:var(--bg)}
+.stat>div{padding:8px;text-align:center}
+.stat b{font:700 16px/24px var(--h);display:block}
+.stat span{font-size:12px;line-height:16px;color:var(--muted)}
+/* Pricing/RangeBar */
+.rb-tr{position:relative;display:flex;gap:2px;height:8px;margin:44px 0 0}
+.rb-tr>i{flex:1;height:8px}
+.rb-tr>i.lo{background:var(--gb);border-radius:4px 0 0 4px}
+.rb-tr>i.mid{background:var(--lime)}
+.rb-tr>i.hi{background:var(--gc);border-radius:0 4px 4px 0}
+.rb-tr .mk{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:var(--navy);border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:var(--e2)}
+.rb-tr .tip{position:absolute;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;font:600 11px/14px var(--b);padding:4px 8px;border-radius:6px;white-space:nowrap}
+.rb-lb{position:relative;height:16px;margin-top:8px}
+.rb-lb span{position:absolute;transform:translateX(-50%);font-size:12px;line-height:16px;color:var(--muted);white-space:nowrap}
+.rb-zn{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:4px;text-align:center;font-size:11px;line-height:14px;color:var(--muted)}
+.vd{font:600 12px/16px var(--b);padding:4px 8px;border-radius:6px;white-space:nowrap}
+.vd.lo{background:var(--gb)}.vd.mid{background:var(--lime)}.vd.hi{background:var(--gc);color:var(--gc-fg)}
+/* Chat */
+.chat-hd{height:60px;flex:none;display:flex;align-items:center;gap:8px;padding:0 4px;background:#fff;border-bottom:1px solid var(--line)}
+.prod-strip{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.prod-strip .pimg{width:44px;height:44px;border-radius:8px;flex:none}
+.prod-strip .pimg>svg{width:36px;height:36px}
+.pin-b{display:flex;gap:8px;align-items:flex-start;margin:12px 16px 0;padding:10px 12px;border-radius:12px;background:var(--info);font-size:13px;line-height:20px}
+.pin-b .i{width:18px;height:18px;margin-top:1px}
+.msgs{padding:8px 16px 0;display:flex;flex-direction:column;gap:8px}
+.day{align-self:center;font-size:12px;line-height:16px;color:var(--muted);margin:8px 0}
+.msg{max-width:78%;padding:8px 12px;border-radius:16px;font-size:15px;line-height:22px}
+.msg.them{background:#fff;align-self:flex-start;border-bottom-left-radius:4px;box-shadow:var(--e1)}
+.msg.me{background:var(--navy);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg .tm{display:block;font-size:11px;line-height:14px;opacity:.7;margin-top:2px;text-align:right}
+.msg.flag{box-shadow:inset 0 0 0 2px var(--orange)}
+.mask{background:var(--strong);border-radius:4px;padding:0 4px;letter-spacing:1px}
+.inl-b{background:var(--orange-100);border-radius:12px;padding:14px 14px 14px 18px;box-shadow:inset 4px 0 0 var(--orange);display:flex;flex-direction:column;gap:8px}
+.inl-b .t{display:flex;gap:8px;font-size:15px;line-height:22px;font-weight:600}
+.inl-b .t .i{color:var(--orange-700);width:20px;height:20px;margin-top:1px}
+.inl-b p{font-size:13px;line-height:20px}
+.composer{flex:none;background:#fff;border-top:1px solid var(--line);padding:8px 12px 34px}
+.composer .qr-chips{display:flex;gap:8px;margin-bottom:8px;overflow:hidden}
+.composer .box{display:flex;align-items:center;gap:8px}
+.composer .fake{flex:1;height:44px;border-radius:999px;background:var(--bg);display:flex;align-items:center;padding:0 16px;color:var(--muted);font-size:15px}
+.send{width:44px;height:44px;border-radius:50%;background:var(--navy);color:var(--lime);display:grid;place-items:center;flex:none}
+.send .i{width:20px;height:20px}
+/* Ảnh, slot */
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.slot{aspect-ratio:1;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--strong);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:500 12px/16px var(--b);color:var(--muted);position:relative;overflow:hidden;text-align:center;padding:4px;border:1.5px dashed var(--strong)}
+.slot .i{width:24px;height:24px}
+.slot.filled{border:0;box-shadow:none;background:linear-gradient(160deg,#EAF0F6,#D3DFEB)}
+.slot .ph2{width:72%;height:72%}
+.slot .cap{position:absolute;bottom:0;left:0;right:0;font:500 11px/14px var(--b);background:rgba(15,42,68,.8);color:#fff;padding:4px}
+.slot .okb{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--ok-dot);color:#fff;display:grid;place-items:center}
+.slot .okb svg{width:12px;height:12px;stroke-width:3.2}
+.vfy{height:184px;border-radius:12px;margin-top:12px;position:relative;overflow:hidden;background:linear-gradient(160deg,#EAF0F6,#D3DFEB)}
+.vfy .pd1{position:absolute;left:16px;top:12px;width:160px;height:160px}
+.vfy .paper{top:36px;right:20px;width:132px;font-size:18px;line-height:26px;background-image:repeating-linear-gradient(#FFFDF5 0 25px,#DCE6F2 25px 26px)}
+.code{display:inline-flex;align-items:center;height:36px;background:var(--navy);color:var(--lime);font:700 18px/24px var(--h);padding:0 12px;border-radius:8px;letter-spacing:.06em}
+.code.l{background:var(--info);color:var(--navy)}
+.vf-card{box-shadow:0 0 0 2px var(--lime),0 0 0 6px rgba(200,243,29,.3)}
+.gbig{width:112px;height:112px;border-radius:32px;font:800 64px/1 var(--h);display:grid;place-items:center;margin:8px auto 12px}
+.gbig.B{background:var(--gb);color:var(--navy)}
+.gscale{display:flex;gap:8px;margin-top:12px}
+.gscale div{flex:1;border-radius:12px;padding:8px 12px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-size:12px;line-height:16px;color:var(--muted)}
+.gscale div b{display:block;font:800 16px/24px var(--h);color:var(--navy)}
+.gscale div.on{box-shadow:inset 0 0 0 2px var(--navy);color:var(--ink)}
+.git{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:22px}
+.git:first-child{border-top:0}
+.git .lbl{width:96px;color:var(--muted);flex:none}
+.sc{font:600 11px/14px var(--b);padding:4px 8px;border-radius:6px;flex:none;background:var(--info);color:var(--navy)}
+.price-in{display:flex;align-items:center;box-shadow:inset 0 0 0 2px var(--navy);border-radius:12px;background:#fff;padding:0 16px;height:56px}
+.price-in b{font:700 24px/32px var(--h);flex:1}
+.price-in span{font:700 18px var(--h);color:var(--muted)}
+/* QR */
+.qr svg{display:block;width:100%;height:100%}
+.qr-wrap{position:relative;width:232px;height:232px;margin:16px auto 0;padding:12px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+.qr-wrap .lg{position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);background:var(--navy);border-radius:12px;border:4px solid #fff}
+.screen.scan{background:#0B0F14;color:#fff}
+.scan .hd{background:transparent;color:#fff}
+.cam{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#3A4652 0,#1C232B 46%,#0B0F14 80%)}
+.cam .phone2{position:absolute;left:50%;top:150px;width:200px;height:330px;margin-left:-100px;border-radius:28px;background:#161B22;transform:rotate(-6deg);box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.cam .phone2 .scrn{position:absolute;inset:8px;border-radius:22px;background:var(--bg);padding:48px 16px 0;text-align:center;color:var(--ink)}
+.cam .phone2 .scrn .q{width:144px;height:144px;margin:8px auto 0;background:#fff;padding:6px;border-radius:8px}
+.vfx{position:absolute;left:50%;top:176px;width:264px;height:264px;margin-left:-132px}
+.vfx .cn{position:absolute;width:44px;height:44px;border:4px solid var(--lime)}
+.vfx .c1{top:0;left:0;border-right:0;border-bottom:0;border-radius:16px 0 0 0}
+.vfx .c2{top:0;right:0;border-left:0;border-bottom:0;border-radius:0 16px 0 0}
+.vfx .c3{bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 16px}
+.vfx .c4{bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 16px 0}
+.vfx .line{position:absolute;left:16px;right:16px;top:128px;height:3px;background:var(--lime);box-shadow:0 0 16px var(--lime)}
+.scan-card{position:absolute;left:16px;right:16px;bottom:120px;background:rgba(255,255,255,.1);backdrop-filter:blur(8px);border-radius:16px;padding:16px;color:#fff}
+.scan-act{position:absolute;left:16px;right:16px;bottom:34px;display:flex;gap:12px}
+/* Lockscreen */
+.screen.lockscr{background:radial-gradient(circle at 30% 18%,#2C5A86,#0F2A44 58%,#07172A);color:#fff}
+.ls-time{font:700 84px/1 var(--h);text-align:center;margin-top:24px;letter-spacing:-2px}
+.ls-date{text-align:center;font-size:18px;opacity:.85;margin-top:32px}
+.notif{margin:48px 12px 0;background:rgba(255,255,255,.92);color:var(--ink);border-radius:24px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.notif .app{width:40px;height:40px;border-radius:10px;background:var(--navy);flex:none}
+/* Map */
+.map{height:120px;border-radius:12px;position:relative;overflow:hidden;background:
+  linear-gradient(90deg,transparent 47%,#fff 47% 53%,transparent 53%),
+  linear-gradient(0deg,transparent 60%,#fff 60% 66%,transparent 66%),
+  linear-gradient(28deg,transparent 30%,#F6F8FB 30% 34%,transparent 34%),#DCE7F1}
+.map .pin{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%)}
+.map .pin svg{width:36px;height:36px;fill:var(--orange);stroke:#fff;stroke-width:1.5}
+.map small{position:absolute;bottom:4px;right:8px;font-size:10px;color:var(--muted)}
+.stars{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.stars svg{width:40px;height:40px;fill:var(--strong)}
+.stars svg.on{fill:#F5B700}
+.oi{display:flex;gap:12px;background:#fff;border-radius:16px;padding:12px;margin:12px 16px 0;align-items:center;box-shadow:var(--e1)}
+.oi .pimg{width:64px;height:64px;border-radius:12px;flex:none}
+.oi .pimg>svg{width:48px;height:48px}
+.oi .nm{font-size:15px;line-height:22px;font-weight:500}
+.oi .money{margin-top:4px}
+.wcard{background:var(--navy);color:#fff;border-radius:24px;padding:16px;margin:8px 16px 0;position:relative;overflow:hidden}
+.wcard::after{content:"";position:absolute;right:-40px;top:-40px;width:152px;height:152px;border-radius:50%;border:18px solid rgba(200,243,29,.14)}
+.badge10{display:inline-flex;align-items:center;height:20px;background:var(--lime);color:var(--navy);font:700 12px var(--h);padding:0 8px;border-radius:6px;margin-left:8px}
+.thumbs{display:flex;gap:8px;margin-top:8px}
+.thumbs .th{width:56px;height:56px;border-radius:8px;background:linear-gradient(160deg,#FFF1E6,#FFDFC6);display:grid;place-items:center;position:relative}
+.thumbs .th svg{width:40px;height:40px}
+.thumbs .th .play{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,42,68,.4);border-radius:8px}
+.thumbs .th .play svg{width:20px;height:20px;fill:#fff}
+.thumbs .th.add{background:#fff;border:1.5px dashed var(--strong);color:var(--muted)}
+.thumbs .th.add svg{width:24px;height:24px}
+.menu{background:#fff;border-radius:16px;margin:12px 16px 0;overflow:hidden;box-shadow:var(--e1)}
+.menu>div{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:52px;border-top:1px solid var(--line);font-size:15px;line-height:22px}
+.menu>div:first-child{border-top:0}
+.menu .i{color:var(--muted)}
+.menu .chev{margin-left:auto;width:20px;height:20px;color:var(--icon)}
+.segc{display:flex;background:var(--line);border-radius:12px;padding:4px;margin:4px 16px 0}
+.segc span{flex:1;height:36px;border-radius:8px;display:grid;place-items:center;font:600 13px var(--b);color:var(--muted)}
+.segc span.on{background:#fff;color:var(--navy);box-shadow:var(--e1)}
+.cd{font:700 28px/36px var(--h);letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.cd small{font:400 13px/20px var(--b);color:var(--muted);margin-left:4px;letter-spacing:0}
+
+/* Minh họa khiên lớn (màn Tiền đang được giữ) */
+.shield-hero{position:relative;width:168px;height:168px;margin:8px auto 0;display:grid;place-items:center}
+.shield-hero::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--hold-bg)}
+.shield-hero::after{content:"";position:absolute;inset:20px;border-radius:50%;background:#fff;box-shadow:var(--e2)}
+.shield-hero svg{position:relative;z-index:1;width:88px;height:88px}
+.shield-hero .lockb{position:absolute;z-index:2;right:24px;bottom:24px;width:40px;height:40px;border-radius:50%;background:var(--hold-dot);border:4px solid #fff;display:grid;place-items:center;color:var(--navy)}
+.shield-hero .lockb .i{width:18px;height:18px;stroke-width:2.4}
+.who-holds{display:flex;align-items:center;gap:8px;margin-top:12px;padding:12px;border-radius:12px;background:var(--bg)}
+.who-holds .n{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex:none}
+.flowline{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:16px}
+.flowline .nd{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;line-height:16px;text-align:center;width:88px}
+.flowline .nd .c{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.flowline .ar{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--navy) 0 6px,transparent 6px 10px);margin-bottom:20px;position:relative}
+.flowline .ar.off{background:repeating-linear-gradient(90deg,var(--strong) 0 6px,transparent 6px 10px)}
+
+/* ===================== DESKTOP 1440 ===================== */
+.dk{width:1440px;min-height:1024px;background:var(--bg);border-radius:16px;overflow:hidden;box-shadow:0 2px 4px rgba(15,42,68,.1),0 24px 48px rgba(15,42,68,.18);position:relative}
+.dfr{margin:0 0 128px}
+.dfr figcaption{margin-bottom:24px}
+.dfr figcaption b{font:700 32px/40px var(--h)}
+.dfr figcaption code{font:500 18px/24px ui-monospace,Consolas,monospace;color:#33475C;margin-left:16px}
+.wrap{width:1200px;margin:0 auto}
+.dnav{background:var(--navy);color:#fff}
+.dnav .wrap{height:72px;display:flex;align-items:center;gap:24px}
+.dnav .logo svg{width:40px;height:40px}
+.dnav .search{margin:0;width:400px;height:44px}
+.dnav .lk{display:flex;gap:24px;white-space:nowrap;font:500 15px/22px var(--b);opacity:.9}
+.dnav .ic{margin-left:auto;display:flex;align-items:center;gap:8px}
+.dnav .ic .ib{color:#fff}
+.dsub{background:#fff;border-bottom:1px solid var(--line)}
+.dsub .wrap{height:48px;display:flex;align-items:center;gap:32px;font:500 13px/20px var(--b);color:var(--muted)}
+.dsub .wrap b{color:var(--navy);font-weight:600}
+.dhero{background:var(--navy);color:#fff;padding:48px 0 64px}
+.dhero .card{color:var(--ink)}
+.dhero .wrap{display:grid;grid-template-columns:1fr 480px;gap:48px;align-items:center}
+.display{font:700 40px/48px var(--h);letter-spacing:-.5px}
+.dsec{display:flex;justify-content:space-between;align-items:baseline;margin:48px 0 16px}
+.dsec h2{font:700 24px/32px var(--h)}
+.dgrid5{display:grid;grid-template-columns:repeat(5,1fr);gap:24px}
+.dgrid5 .pimg{height:180px}
+.dcats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:-32px}
+.dcat{background:#fff;border-radius:16px;box-shadow:var(--e2);padding:16px;display:flex;align-items:center;gap:16px;font:700 16px/24px var(--h)}
+.dcat svg{width:64px;height:64px;border-radius:12px;background:var(--bg);padding:4px}
+.dcat span{display:block;font:400 13px/20px var(--b);color:var(--muted)}
+.dsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.dstep{background:#fff;border-radius:16px;padding:24px;box-shadow:var(--e1)}
+.dstep .n{width:40px;height:40px;border-radius:12px;background:var(--navy);color:var(--lime);font:700 18px/40px var(--h);text-align:center;margin-bottom:16px}
+.dfoot{background:var(--navy);color:rgba(255,255,255,.8);margin-top:64px;padding:32px 0;font-size:13px;line-height:20px}
+.dfoot .wrap{display:flex;justify-content:space-between;align-items:center}
+.d2col{display:grid;grid-template-columns:1fr 440px;gap:32px;align-items:start}
+.dk .card{margin:0}
+.dgal{height:520px;border-radius:16px;overflow:hidden;position:relative}
+.dgal .pd1{left:120px;top:90px;width:300px;height:300px}
+.dgal .paper{right:40px;top:300px;width:200px;font-size:26px;line-height:36px;background-image:repeating-linear-gradient(#FFFDF5 0 35px,#DCE6F2 35px 36px)}
+.dthumbs{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;margin-top:12px}
+.dthumbs div{height:80px;border-radius:12px;display:grid;place-items:center;position:relative}
+.dthumbs div svg{width:56px;height:56px}
+.dthumbs div.on{box-shadow:0 0 0 2px var(--navy)}
+.sticky{position:sticky;top:24px;display:flex;flex-direction:column;gap:16px}
+.dpay{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dpay .rc{margin-top:0}
+
+/* Ảnh sản phẩm thật */
+img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pimg,.thumbs .th,.dthumbs div{overflow:hidden}
+.pimg .gr,.pimg .spb,.pimg .vfd{z-index:1}
+.vphoto img.ph{z-index:0}.vphoto .paper{z-index:1}
+.gal .vphoto::after,.dgal .vphoto::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.28),transparent 30%,transparent 70%,rgba(0,0,0,.25))}
+.dthumbs .more b{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,42,68,.6);color:#fff;font:700 18px/1 var(--h)}
+</style>
+</head>
+<body>
+
+<!-- ===================== SVG: LOGO, KHIÊN, MINH HỌA, ICON ===================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="11" fill="#0F2A44"/>
+      <path d="M37.8 13.4A18.2 18.2 0 1 0 31.4 39.4L46.2 23.2M37.6 23.4l3.9 3.7" fill="none" stroke="#C8F31D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M16.6 34.9V13.8h6a6.2 6.2 0 0 1 0 12.4h-6" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22.4 25.9l9.5 11.5" stroke="#fff" stroke-width="4.8" stroke-linecap="round"/>
+      <path d="M26.05 32.1l1.7-1.4M27.65 34.6l1.7-1.4" stroke="#0F2A44" stroke-width="1.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="badge" viewBox="0 0 48 48">
+      <path d="M24 4l16 6v12c0 10-7 17.5-16 20-9-2.5-16-10-16-20V10z" fill="#0F2A44"/>
+      <path d="M16.5 24.5l5 5 10-10.5" fill="none" stroke="#C8F31D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="badge-l" viewBox="0 0 48 48">
+      <path d="M24 4l16 6v12c0 10-7 17.5-16 20-9-2.5-16-10-16-20V10z" fill="#C8F31D"/>
+      <path d="M16.5 24.5l5 5 10-10.5" fill="none" stroke="#0F2A44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ill-paddle" viewBox="0 0 120 120">
+      <rect x="28" y="5" width="64" height="74" rx="28" fill="var(--c1,#0F2A44)"/>
+      <rect x="34.5" y="11.5" width="51" height="61" rx="22" fill="none" stroke="var(--c2,#C8F31D)" stroke-width="2.2" opacity=".85"/>
+      <path d="M41 54Q60 33 81 27" stroke="var(--c2,#C8F31D)" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <rect x="51" y="75" width="18" height="40" rx="6" fill="#2A2F36"/>
+      <path d="M51 85h18M51 94h18M51 103h18" stroke="#4A525C" stroke-width="2"/>
+    </symbol>
+    <symbol id="ill-badminton" viewBox="0 0 120 120">
+      <defs><clipPath id="cpb"><ellipse cx="60" cy="36" rx="23" ry="29"/></clipPath></defs>
+      <g clip-path="url(#cpb)" stroke="#9AA7B5" stroke-width="1.1"><path d="M36 0V80M42 0V80M48 0V80M54 0V80M60 0V80M66 0V80M72 0V80M78 0V80M84 0V80M30 9H90M30 15H90M30 21H90M30 27H90M30 33H90M30 39H90M30 45H90M30 51H90M30 57H90M30 63H90"/></g>
+      <ellipse cx="60" cy="36" rx="26" ry="32" fill="none" stroke="var(--c1,#0F2A44)" stroke-width="5"/>
+      <path d="M60 68V92" stroke="var(--c1,#0F2A44)" stroke-width="3.5"/>
+      <rect x="54" y="89" width="12" height="28" rx="4" fill="var(--c2,#C8F31D)"/>
+      <path d="M54 98h12M54 107h12" stroke="rgba(0,0,0,.2)" stroke-width="2"/>
+    </symbol>
+    <symbol id="ill-shoe" viewBox="0 0 120 120">
+      <path d="M12 76C12 64 20 57 32 53l18-6c6-2 10-8 14-12l12 2c4 10 14 16 28 20 8 2 10 10 8 18v5H12z" fill="var(--c1,#0F2A44)"/>
+      <path d="M38 66q28-10 60 0" stroke="var(--c2,#C8F31D)" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M56 46l6 6M62 42l6 6M68 39l5 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="10" y="78" width="104" height="11" rx="5.5" fill="#fff" stroke="#C3CDD8" stroke-width="2"/>
+    </symbol>
+    <symbol id="ill-ball" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="40" fill="var(--c2,#C8F31D)"/>
+      <g fill="rgba(15,42,68,.28)"><circle cx="60" cy="34" r="5"/><circle cx="38" cy="48" r="5"/><circle cx="82" cy="48" r="5"/><circle cx="60" cy="60" r="5"/><circle cx="42" cy="74" r="5"/><circle cx="78" cy="74" r="5"/><circle cx="60" cy="88" r="5"/></g>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4 2 4M16 13.5h2"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v4M12 17.5v.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M10 20v-5h4v5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.5M4.5 12h.5M4.5 18h.5"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-flash" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5v-6a1.5 1.5 0 0 1 3 0V10M13 10V5a1.5 1.5 0 0 1 3 0v6M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5A6.5 6.5 0 0 1 6 17l-2.5-4.3a1.5 1.5 0 0 1 2.6-1.5L7 13"/></symbol>
+  </defs>
+</svg>
+
+<!-- ===================== THANH CÔNG CỤ ===================== -->
+<header class="tb">
+  <div class="brand"><svg><use href="#logo"/></svg><div><b>ReRally · UI hi-fi</b><span>Bước 3 · INE3060 · khung 390×844 · số liệu [MẪU] là giả định · ảnh vợt, giày lấy từ tin rao thực tế để minh họa</span></div></div>
+  <nav>
+    <a href="#rowA">A · Mua</a><a href="#rowB">B · Bán</a><a href="#rowC">C · Tranh chấp</a>
+    <a href="#desktop">Desktop 1440 (Hình 4.4–4.6)</a><a href="#figma">Hướng dẫn gắn prototype</a>
+  </nav>
+  <div class="zm"><span style="opacity:.8;margin-right:4px">Thu phóng</span>
+    <button data-z=".25">25%</button><button data-z=".33">33%</button><button data-z=".5" class="on">50%</button><button data-z=".75">75%</button><button data-z="1">100%</button>
+  </div>
+</header>
+
+<div class="canvas" id="canvas">
+
+<!-- ================================================================
+     HÀNG A – MUA VỢT ĐẦU TIÊN (người mua mới chơi)
+     ================================================================ -->
+<div class="rowh" id="rowA"><span class="k">A</span><div><h2>Kịch bản A · Mua vợt đầu tiên</h2><p>Người mua mới chơi pickleball · Trang chủ → Chi tiết → Chat → Thanh toán → Tiền được giữ → Nhận tại sân bằng QR → Giải ngân</p></div></div>
+<div class="strip">
+
+  <!-- A01 Trang chủ -->
+  <figure class="fr"><figcaption><b>A01 · Trang chủ</b><code>A01_TrangChu</code></figcaption>
+  <div class="ph dark"><section class="screen navy-top has-tabs">
+    <div class="body">
+      <div class="home-top">
+        <div class="logo-row"><div class="logo"><svg><use href="#logo"/></svg>ReRally</div>
+          <span class="ib" style="color:#fff"><svg class="i"><use href="#i-bell"/></svg><span class="nb" style="position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--orange);border:2px solid var(--navy)"></span></span></div>
+        <div class="xs row g4" style="opacity:.85"><svg class="i s14"><use href="#i-pin"/></svg>Hà Nội · Cầu Giấy</div>
+        <div class="search"><svg class="i"><use href="#i-search"/></svg>Tìm vợt, giày, phụ kiện…</div>
+      </div>
+      <div class="sp-banner">
+        <svg><use href="#badge"/></svg>
+        <div><div class="h3">Đồ cũ, chơi mới – tiền an toàn.</div>
+          <div class="sm">Tiền do đối tác thanh toán có giấy phép giữ, chỉ chuyển cho người bán khi bạn xác nhận. <u class="strong">Tìm hiểu</u></div></div>
+      </div>
+      <div class="sec"><h2>Danh mục</h2></div>
+      <div class="cats">
+        <div class="cat"><svg><use href="#ill-paddle"/></svg>Vợt pickleball</div>
+        <div class="cat"><svg><use href="#ill-badminton"/></svg>Vợt cầu lông</div>
+        <div class="cat"><svg style="--c1:#FF7A1A"><use href="#ill-shoe"/></svg>Giày</div>
+        <div class="cat"><svg><use href="#ill-ball"/></svg>Phụ kiện</div>
+      </div>
+      <div class="sec"><h2>Gần bạn · nhận tại sân</h2><a>Xem tất cả</a></div>
+      <div class="grid">
+        <div class="pc"><div class="pimg t1"><span class="gr B">B</span><span class="spb"><svg><use href="#badge-l"/></svg></span><img class="ph" src="assets/vot-pk-truoc.jpg" alt="" style="object-position:50% 35%"></div>
+          <div class="info"><div class="nm">Vợt pickleball mặt carbon 16mm<i class="mau">[MẪU]</i></div><div class="pr">1.200.000đ<i class="mau">[MẪU]</i></div><div class="loc"><svg class="i"><use href="#i-pin"/></svg>Cầu Giấy · Nhận tại sân</div></div></div>
+        <div class="pc"><div class="pimg t2"><span class="gr A">A</span><span class="spb"><svg><use href="#badge-l"/></svg></span><svg><use href="#ill-badminton"/></svg><span class="vfd solid"><svg class="i"><use href="#i-check"/></svg>Đã kiểm định</span></div>
+          <div class="info"><div class="nm">Vợt cầu lông khung nhôm<i class="mau">[MẪU]</i></div><div class="pr">450.000đ<i class="mau">[MẪU]</i></div><div class="loc"><svg class="i"><use href="#i-pin"/></svg>Đống Đa</div></div></div>
+      </div>
+    </div>
+    <nav class="tabs" data-active="home"></nav>
+  </section></div></figure>
+
+  <!-- A01-OV Safe Pay -->
+  <figure class="fr"><figcaption><b>A01-OV · Safe Pay hoạt động thế nào?</b><code>A01-OV_SafePay</code><span class="ov">Overlay</span></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="body" style="filter:none">
+      <div class="home-top" style="padding-bottom:120px"><div class="logo-row"><div class="logo" style="color:#fff"><svg><use href="#logo"/></svg>ReRally</div></div></div>
+    </div>
+    <div class="dim"></div>
+    <div class="modal"><div class="mbox">
+      <svg style="width:56px;height:56px"><use href="#badge"/></svg>
+      <h3>ReRally Safe Pay giữ tiền cho bạn thế nào?</h3>
+      <p>Tiền của người mua do đối tác thanh toán có giấy phép giữ. ReRally không tự giữ tiền.</p>
+      <ol class="steps3">
+        <li><span>Bạn thanh toán, tiền chuyển sang trạng thái <span class="money s hold">Đang giữ</span></span></li>
+        <li><span>Nhận hàng, người bán quét mã QR của bạn. Bạn có 48 giờ để kiểm tra.</span></li>
+        <li><span>Bạn xác nhận hoặc hết 48 giờ thì <span class="money s ok">Đã giải ngân</span>. Có vấn đề thì tiền <span class="money s lock">Tạm khóa</span></span></li>
+      </ol>
+      <div class="acts"><span class="btn btn-p">Đã hiểu</span></div>
+    </div></div>
+  </section></div></figure>
+
+  <!-- A02 Kết quả -->
+  <figure class="fr"><figcaption><b>A02 · Kết quả tìm kiếm</b><code>A02_KetQua</code></figcaption>
+  <div class="ph"><section class="screen has-tabs">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span>
+      <div class="search grow" style="margin:0 12px 0 0;height:44px;box-shadow:var(--e1)"><svg class="i"><use href="#i-search"/></svg>Vợt pickleball</div></div>
+    <div class="chips scroll" style="padding-top:4px">
+      <span class="chip on"><svg class="i"><use href="#i-filter"/></svg>Bộ lọc · 4</span><span class="chip">Hạng A, B</span><span class="chip">Nhận tại sân</span><span class="chip">Cầu Giấy</span>
+    </div>
+    <div class="body">
+      <div class="xs muted" style="margin:16px 16px 0">Kết quả minh họa <i class="mau">[MẪU]</i> · Sắp xếp: Mới nhất</div>
+      <div class="lr"><div class="pimg t1"><img class="ph" src="assets/vot-pk-truoc.jpg" alt="" style="object-position:50% 35%"><span class="gr B">B</span></div>
+        <div class="grow"><div class="nm">Vợt pickleball mặt carbon 16mm<i class="mau">[MẪU]</i></div><div class="pr">1.200.000đ<i class="mau">[MẪU]</i></div>
+          <div class="loc mt4"><svg class="i"><use href="#i-pin"/></svg>Cầu Giấy · Nhận tại sân</div>
+          <div class="row g4 mt8"><span class="vfd soft"><svg class="i"><use href="#i-shield"/></svg>Safe Pay</span><span class="vd mid">Giá hợp lý</span></div></div></div>
+      <div class="lr"><div class="pimg t2"><span class="gr A">A</span><svg style="--c1:#1C6B5A"><use href="#ill-paddle"/></svg></div>
+        <div class="grow"><div class="nm">Vợt pickleball mặt sợi carbon 14mm<i class="mau">[MẪU]</i></div><div class="pr">1.500.000đ<i class="mau">[MẪU]</i></div>
+          <div class="loc mt4"><svg class="i"><use href="#i-pin"/></svg>Cầu Giấy · Nhận tại sân</div>
+          <div class="row g4 mt8"><span class="vfd soft"><svg class="i"><use href="#i-shield"/></svg>Safe Pay</span><span class="vfd solid"><svg class="i"><use href="#i-check"/></svg>Đã kiểm định</span></div></div></div>
+      <div class="lr"><div class="pimg t3"><span class="gr B">B</span><svg style="--c1:#FF7A1A;--c2:#0F2A44"><use href="#ill-paddle"/></svg></div>
+        <div class="grow"><div class="nm">Vợt pickleball composite cho người mới<i class="mau">[MẪU]</i></div><div class="pr">650.000đ<i class="mau">[MẪU]</i></div>
+          <div class="loc mt4"><svg class="i"><use href="#i-pin"/></svg>Cầu Giấy · Giao hàng</div>
+          <div class="row g4 mt8"><span class="vfd soft"><svg class="i"><use href="#i-shield"/></svg>Safe Pay</span><span class="vd lo">Giá tốt</span></div></div></div>
+      <div class="lr"><div class="pimg t4"><span class="gr C">C</span><svg style="--c1:#5B6B7D;--c2:#FF7A1A"><use href="#ill-paddle"/></svg></div>
+        <div class="grow"><div class="nm">Vợt pickleball sợi thủy tinh<i class="mau">[MẪU]</i></div><div class="pr">380.000đ<i class="mau">[MẪU]</i></div>
+          <div class="loc mt4"><svg class="i"><use href="#i-pin"/></svg>Thanh Xuân</div></div></div>
+    </div>
+    <nav class="tabs" data-active="search"></nav>
+  </section></div></figure>
+
+  <!-- A02-OV Bộ lọc -->
+  <figure class="fr"><figcaption><b>A02-OV · Bộ lọc</b><code>A02-OV_BoLoc</code><span class="ov">Overlay · Bottom</span></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><div class="search grow" style="margin:0 12px 0 0;height:44px"><svg class="i"><use href="#i-search"/></svg>Vợt pickleball</div></div>
+    <div class="body"></div>
+    <div class="dim"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="sh"><span class="h2">Bộ lọc</span><span class="ib"><svg class="i"><use href="#i-x"/></svg></span></div>
+      <div class="sb">
+        <h4>Loại</h4>
+        <div class="chips" data-multi><button class="chip on">Vợt pickleball</button><button class="chip">Vợt cầu lông</button><button class="chip">Giày</button><button class="chip">Phụ kiện</button></div>
+        <h4>Tình trạng <small>chấm theo ảnh + checklist</small></h4>
+        <div class="chips" data-multi><button class="chip on">A · Như mới</button><button class="chip on">B · Dấu sử dụng nhẹ</button><button class="chip">C · Hao mòn rõ</button></div>
+        <h4>Khoảng giá</h4>
+        <div class="row g8"><div class="inp">500.000đ</div><span class="muted">–</span><div class="inp">1.500.000đ</div></div>
+        <div class="xs muted mt4">Giá trong ô là ví dụ <i class="mau">[MẪU]</i></div>
+        <h4>Khu vực (Hà Nội)</h4>
+        <div class="chips" data-multi><button class="chip on">Cầu Giấy</button><button class="chip">Đống Đa</button><button class="chip">Ba Đình</button><button class="chip">Thanh Xuân</button><button class="chip">Nam Từ Liêm</button></div>
+        <h4>Hình thức nhận</h4>
+        <div class="chips" data-multi><button class="chip on">Nhận tại sân</button><button class="chip">Giao hàng</button></div>
+        <div class="row mt16"><div class="grow"><div class="body15 strong">Chỉ hiện hàng đã kiểm định</div><div class="xs muted">Đã qua ReRally Check tại cửa hàng, CLB đối tác</div></div><button class="tg"></button></div>
+      </div>
+      <div class="cta"><span class="btn btn-s hug" style="width:120px">Đặt lại</span><span class="btn btn-p">Xem 24 kết quả<i class="mau" style="color:var(--navy)">[MẪU]</i></span></div>
+    </div>
+  </section></div></figure>
+
+  <!-- A03 Chi tiết – đầu trang -->
+  <figure class="fr"><figcaption><b>A03 · Chi tiết sản phẩm (đầu trang)</b><code>A03_ChiTiet</code><span class="star">★ Điểm nhấn</span></figcaption>
+  <div class="ph"><section class="screen" style="padding-top:0">
+    <div class="body">
+      <div class="gal t1">
+        <div style="height:47px"></div>
+        <span class="fb" style="left:12px;top:55px"><svg class="i"><use href="#i-back"/></svg></span>
+        <span class="fb" style="right:12px;top:55px"><svg class="i"><use href="#i-heart"/></svg></span>
+        <div class="vphoto">
+          <img class="ph" src="assets/vot-pk-mat.jpg" alt="" style="object-position:50% 12%">
+          <div class="paper">RR-5D8M<br>01/12/2026<small>Mã tin + ngày chụp [MẪU]</small></div>
+        </div>
+        <span class="vfd solid vtag"><svg class="i"><use href="#i-camera"/></svg>Ảnh xác minh</span>
+        <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="cnt">1/7</span>
+      </div>
+      <div style="padding:16px 16px 0">
+        <div class="row g8" style="flex-wrap:wrap"><span class="grl B">Hạng B · Dấu sử dụng nhẹ</span><span class="tag"><svg class="i"><use href="#i-pin"/></svg>Nhận tại sân</span></div>
+        <h1 class="h1 mt8">Vợt pickleball mặt carbon 16mm<i class="mau">[MẪU]</i></h1>
+        <div class="row g8 mt4"><span class="amt">1.200.000đ</span><i class="mau">[MẪU]</i></div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><span class="h3">Giá so với tin tương tự</span><span class="vd mid">Hợp lý</span></div>
+        <div class="rb-tr"><i class="lo"></i><i class="mid"></i><i class="hi"></i><span class="tip" style="left:44.4%">Giá rao</span><span class="mk" style="left:44.4%"></span></div>
+        <div class="rb-lb"><span style="left:33.33%">1.100.000đ</span><span style="left:66.67%">1.400.000đ</span></div>
+        <div class="rb-zn"><span>Rẻ</span><span>Hợp lý</span><span>Cao</span></div>
+        <div class="xs muted mt8">Dựa trên giá các tin rao hạng B tương tự. Mốc giá là số minh họa <i class="mau">[MẪU]</i></div>
+      </div>
+    </div>
+    <div class="cta stack"><span class="btn btn-p"><svg class="i"><use href="#i-shield"/></svg>Mua với Safe Pay</span><span class="btn btn-s m"><svg class="i"><use href="#i-store"/></svg>Thêm ReRally Check · 80.000đ<i class="mau">[MẪU]</i></span></div>
+  </section></div></figure>
+
+  <!-- A03-S Chi tiết – đã cuộn -->
+  <figure class="fr"><figcaption><b>A03-S · Chi tiết sản phẩm (đã cuộn)</b><code>A03_ChiTiet · scroll 560</code><span class="star">★ Điểm nhấn</span></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd" style="background:#fff;border-bottom:1px solid var(--line)"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Vợt pickleball mặt carbon 16mm</h1><span class="ib"><svg class="i"><use href="#i-chat"/></svg></span></div>
+    <div class="body">
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><span class="h3">Tình trạng: Hạng B</span><span class="lnk">Hạng là gì?</span></div>
+        <p class="sm muted mt4">Chấm từ 7 ảnh và checklist bắt buộc người bán đã trả lời.</p>
+        <div class="mt8">
+          <div class="ck-row"><span class="lbl">Khung</span><svg class="i g"><use href="#i-check"/></svg><span>Nguyên vẹn, không nứt</span></div>
+          <div class="ck-row"><span class="lbl">Mặt vợt</span><svg class="i y"><use href="#i-info"/></svg><span>Mòn nhẹ vùng giữa</span></div>
+          <div class="ck-row"><span class="lbl">Cán</span><svg class="i y"><use href="#i-info"/></svg><span>Đã thay quấn cán mới</span></div>
+          <div class="ck-row"><span class="lbl">Viền</span><svg class="i y"><use href="#i-info"/></svg><span>Trầy nhẹ một điểm ở viền trên</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><span class="h3">Thông số vợt</span><i class="mau">[MẪU] người bán khai</i></div>
+        <div class="spec mt8">
+          <span>Mặt vợt</span><span>Sợi carbon</span>
+          <span>Lõi</span><span>Tổ ong polymer · 16mm</span>
+          <span>Trọng lượng</span><span>Khoảng 230g</span>
+          <span>Dài cán</span><span>13,5cm</span>
+          <span>Đã sử dụng</span><span>Khoảng 6 tháng</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div class="av">MT</div>
+          <div class="grow"><div class="body15 strong">Minh T.<i class="mau">[MẪU]</i></div><div class="xs muted">Chơi pickleball 5 năm · Cầu Giấy</div></div>
+          <span class="btn btn-s sm"><svg class="i"><use href="#i-chat"/></svg>Nhắn tin</span>
+        </div>
+        <div class="stat"><div><b>4,9★</b><span>23 đánh giá</span></div><div><b>31</b><span>giao dịch Safe Pay</span></div><div><b>~1 giờ</b><span>phản hồi</span></div></div>
+        <div class="row g4 mt8" style="flex-wrap:wrap"><span class="vfd soft"><svg class="i"><use href="#i-check"/></svg>Đã xác minh số điện thoại</span><i class="mau">[MẪU]</i></div>
+      </div>
+      <div class="card sp-card">
+        <div class="row g8"><svg style="width:32px;height:32px;flex:none"><use href="#badge-l"/></svg><span class="h3">Mua với Safe Pay</span></div>
+        <ul>
+          <li><svg class="i"><use href="#i-check"/></svg><span>Tiền do <b>đối tác thanh toán có giấy phép</b> giữ. ReRally không giữ tiền của bạn.</span></li>
+          <li><svg class="i"><use href="#i-check"/></svg><span>Người bán chỉ nhận tiền khi bạn xác nhận, hoặc sau 48 giờ kiểm tra.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="cta stack"><span class="btn btn-p"><svg class="i"><use href="#i-shield"/></svg>Mua với Safe Pay</span><span class="btn btn-s m"><svg class="i"><use href="#i-store"/></svg>Thêm ReRally Check · 80.000đ<i class="mau">[MẪU]</i></span></div>
+  </section></div></figure>
+
+  <!-- A03-OV Hạng là gì -->
+  <figure class="fr"><figcaption><b>A03-OV · Hạng tình trạng là gì?</b><code>A03-OV_Hang</code><span class="ov">Overlay</span></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd" style="background:#fff"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Vợt pickleball mặt carbon 16mm</h1><span class="ib"></span></div>
+    <div class="body"></div>
+    <div class="dim"></div>
+    <div class="modal"><div class="mbox">
+      <h3 style="margin-top:0">Hạng tình trạng A/B/C</h3>
+      <p>Chấm từ ảnh và checklist bắt buộc gồm khung, mặt vợt, cán, viền. Mục nào cũng tốt là A; có mục hư hại rõ là C; còn lại là B.</p>
+      <div class="gscale" style="flex-direction:column">
+        <div class="row g8" style="display:flex"><span class="gr A">A</span><span class="body15" style="color:var(--ink)">Như mới</span></div>
+        <div class="row g8 on" style="display:flex"><span class="gr B">B</span><span class="body15 grow" style="color:var(--ink)">Dấu sử dụng nhẹ</span><span class="vfd solid">Vợt này</span></div>
+        <div class="row g8" style="display:flex"><span class="gr C">C</span><span class="body15" style="color:var(--ink)">Trầy xước, hao mòn rõ</span></div>
+      </div>
+      <div class="notice info in-card"><svg class="i"><use href="#i-store"/></svg><span>Hàng có huy hiệu <b>Đã kiểm định</b> được cửa hàng, CLB đối tác kiểm tra tận tay.</span></div>
+      <div class="acts"><span class="btn btn-s">Đã hiểu</span></div>
+    </div></div>
+  </section></div></figure>
+
+  <!-- A04 Chat -->
+  <figure class="fr"><figcaption><b>A04 · Chat với người bán</b><code>A04_Chat</code><span class="star">★ Điểm nhấn</span></figcaption>
+  <div class="ph"><section class="screen" style="background:var(--bg)">
+    <div class="chat-hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><div class="av s">MT</div>
+      <div class="grow"><div class="body15 strong">Minh T.<i class="mau">[MẪU]</i></div><div class="xs muted">Thường trả lời trong 1 giờ</div></div><span class="ib"><svg class="i"><use href="#i-more"/></svg></span></div>
+    <div class="prod-strip"><div class="pimg t1"><img class="ph" src="assets/vot-pk-truoc.jpg" alt="" style="object-position:50% 35%"></div><div class="grow"><div class="sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Vợt pickleball mặt carbon 16mm</div><div class="row g4"><span class="gr s B">B</span><b class="h3" style="font-size:15px">1.200.000đ</b><i class="mau">[MẪU]</i></div></div><span class="btn btn-p sm">Mua</span></div>
+    <div class="body" style="padding-bottom:0">
+      <div class="pin-b"><svg class="i"><use href="#i-shield"/></svg><span>Thanh toán qua Safe Pay để tiền được giữ an toàn và bạn có thể mở tranh chấp. <u class="strong">Tìm hiểu</u></span></div>
+      <div class="msgs">
+        <span class="day">Hôm nay</span>
+        <div class="msg me">Chào anh, vợt còn không ạ? Tối nay em qua sân Cầu Giấy xem được không anh?<span class="tm">14:02</span></div>
+        <div class="msg them">Còn em nhé, mặt vợt còn tốt.<span class="tm">14:05</span></div>
+        <div class="msg them flag">Ok em. Em chuyển khoản trước cho anh vào STK <span class="mask">•••• ••••</span> để anh giữ vợt nhé, đỡ mất phí app.<span class="tm">14:08</span></div>
+        <div class="inl-b">
+          <div class="t"><svg class="i"><use href="#i-alert"/></svg>Giao dịch ngoài ReRally không được bảo vệ</div>
+          <p>Nếu chuyển khoản trực tiếp, bạn sẽ không được giữ tiền 48 giờ và không thể mở tranh chấp. Số tài khoản trong tin nhắn đã được ẩn.</p>
+          <div class="row g8"><span class="btn btn-p sm"><svg class="i"><use href="#i-shield"/></svg>Mua với Safe Pay</span><span class="btn btn-g sm"><svg class="i"><use href="#i-flag"/></svg>Báo cáo</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="composer">
+      <div class="box"><span class="fake">Nhắn tin…</span><span class="send"><svg class="i"><use href="#i-send"/></svg></span></div>
+    </div>
+  </section></div></figure>
+
+  <!-- A05 Thanh toán – nhận tại sân, Check tắt -->
+  <figure class="fr"><figcaption><b>A05 · Thanh toán (nhận tại sân)</b><code>A05_ThanhToan · Check=Off</code><span class="star">★ Điểm nhấn</span></figcaption>
+  <div class="ph" data-calc><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Thanh toán</h1><span class="ib"></span></div>
+    <div class="body">
+      <div class="card row" style="margin-top:4px">
+        <div class="pimg t1" style="width:64px;height:64px;border-radius:12px;flex:none"><img class="ph" src="assets/vot-pk-truoc.jpg" alt="" style="object-position:50% 35%"></div>
+        <div class="grow"><div class="sm">Vợt pickleball mặt carbon 16mm<i class="mau">[MẪU]</i></div><div class="row g8 mt4"><span class="gr s B">B</span><b class="h3">1.200.000đ</b></div><div class="xs muted">Người bán: Minh T.</div></div>
+      </div>
+      <div class="sec"><h2>Nhận hàng</h2></div>
+      <div class="seg2" style="padding:0 16px" data-one="ship">
+        <button class="rc on" data-val="court"><span class="row g8" style="width:100%"><span class="rd" style="margin:0"></span><svg class="i s20"><use href="#i-pin"/></svg></span><span><b>Nhận tại sân</b><span class="d">Miễn phí · xem vợt tận tay</span></span></button>
+        <button class="rc" data-val="ship"><span class="row g8" style="width:100%"><span class="rd" style="margin:0"></span><svg class="i s20"><use href="#i-truck"/></svg></span><span><b>Giao hàng</b><span class="d">30.000đ<i class="mau">[MẪU]</i> · 1–2 ngày</span></span></button>
+      </div>
+      <div class="card" data-when="court">
+        <div class="row"><svg class="i s20"><use href="#i-pin"/></svg><div class="grow"><div class="body15 strong">Sân pickleball Cầu Giấy<i class="mau">[MẪU]</i></div><div class="xs muted">Người bán đề xuất · cách bạn 1,2km</div></div><span class="lnk">Đổi</span></div>
+        <div class="chips mt12" data-one><button class="chip on">Hôm nay 18:00</button><button class="chip">Mai 07:00</button><button class="chip">Mai 18:30</button></div>
+      </div>
+      <div class="card" data-when="ship" hidden>
+        <div class="row"><svg class="i s20"><use href="#i-truck"/></svg><div class="grow"><div class="body15 strong">Hà N. · 09•• ••• 123<i class="mau">[MẪU]</i></div><div class="xs muted">Số 12 ngõ 34 Trần Thái Tông, Cầu Giấy<i class="mau">[MẪU]</i></div></div><span class="lnk">Đổi</span></div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div class="ico" style="width:40px;height:40px;border-radius:12px;background:var(--info);display:grid;place-items:center;flex:none"><svg class="i s20"><use href="#i-store"/></svg></div>
+          <div class="grow"><div class="body15 strong">Thêm ReRally Check</div><div class="xs muted">CLB đối tác kiểm tra vợt trước khi bạn nhận · 80.000đ<i class="mau">[MẪU]</i></div></div>
+          <button class="tg" data-k="check" aria-label="Bật ReRally Check"></button>
+        </div>
+      </div>
+      <div class="sec"><h2>Phương thức thanh toán</h2></div>
+      <div style="padding:0 16px" data-one>
+        <button class="rc on"><span class="rd"></span><span class="grow"><b>Chuyển khoản qua mã QR</b><span class="d">Mã QR do đối tác thanh toán tạo</span></span><span class="fee">0đ</span></button>
+      </div>
+    </div>
+    <div class="cta"><div class="row" style="width:100%;justify-content:space-between"><span class="sm muted">Tổng thanh toán</span><b class="h3" data-t="total">1.210.000đ</b></div><span class="btn btn-p" style="width:100%"><svg class="i"><use href="#i-shield"/></svg>Thanh toán <span data-t="total">1.210.000đ</span></span></div>
+  </section></div></figure>
+
+  <!-- A05-S Thanh toán – Check bật, đã cuộn -->
+  <figure class="fr"><figcaption><b>A05-S · Thanh toán (Check bật, đã cuộn)</b><code>A05_ThanhToan · Check=On · scroll 420</code><span class="star">★ Điểm nhấn</span></figcaption>
+  <div class="ph" data-calc><section class="screen">
+    <div class="hd" style="background:#fff;border-bottom:1px solid var(--line)"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Thanh toán</h1><span class="ib"></span></div>
+    <div class="body">
+      <div class="card" style="margin-top:12px">
+        <div class="row">
+          <div style="width:40px;height:40px;border-radius:12px;background:var(--info);display:grid;place-items:center;flex:none"><svg class="i s20"><use href="#i-store"/></svg></div>
+          <div class="grow"><div class="body15 strong">Thêm ReRally Check</div><div class="xs muted">CLB đối tác kiểm tra vợt trước khi bạn nhận · 80.000đ<i class="mau">[MẪU]</i></div></div>
+          <button class="tg on" data-k="check" aria-label="Tắt ReRally Check"></button>
+        </div>
+      </div>
+      <div class="sec" style="margin-top:16px"><h2>Phương thức thanh toán</h2><i class="mau">[MẪU] đối tác</i></div>
+      <div style="padding:0 16px" data-one>
+        <button class="rc cmp on"><span class="rd"></span><span class="ico"><svg class="i"><use href="#i-qr"/></svg></span><span class="grow"><b>Chuyển khoản qua mã QR</b></span><span class="fee">0đ</span></button>
+        <button class="rc cmp"><span class="rd"></span><span class="ico"><svg class="i"><use href="#i-wallet"/></svg></span><span class="grow"><b>Ví điện tử</b></span><span class="fee">0đ</span></button>
+        <button class="rc cmp"><span class="rd"></span><span class="ico"><svg class="i"><use href="#i-card"/></svg></span><span class="grow"><b>Thẻ ATM / thẻ quốc tế</b></span><span class="fee">0đ</span></button>
+        <button class="rc cmp"><span class="rd"></span><span class="ico"><svg class="i"><use href="#i-cal"/></svg></span><span class="grow"><b>Mua trước, trả sau</b></span><span class="fee">Theo đối tác</span></button>
+      </div>
+      <div class="card">
+        <span class="h3">Chi tiết thanh toán</span>
+        <div class="kv mt8"><span>Giá vợt</span><b>1.200.000đ</b></div>
+        <div class="kv"><span>Phí Safe Pay<i class="mau">[MẪU]</i></span><b>10.000đ</b></div>
+        <div class="kv" data-row="check"><span>ReRally Check<i class="mau">[MẪU]</i></span><b>80.000đ</b></div>
+        <div class="kv" data-row="court"><span>Nhận tại sân</span><span class="free">Miễn phí</span></div>
+        <div class="kv" data-row="ship" hidden><span>Phí giao hàng<i class="mau">[MẪU]</i></span><b>30.000đ</b></div>
+        <div class="kv tot"><span>Tổng thanh toán</span><span data-t="total">1.290.000đ</span></div>
+        <div class="xs muted mt8">Người bán trả phí giao dịch 5%<i class="mau">[MẪU]</i> trừ vào tiền bán. Bạn không trả thêm khoản nào ngoài các dòng trên.</div>
+      </div>
+      <div class="notice hold"><svg class="i"><use href="#i-shield"/></svg><span>Số tiền này được <b>đối tác thanh toán có giấy phép giữ</b>. Người bán chỉ nhận tiền khi bạn xác nhận, hoặc sau 48 giờ kiểm tra.</span></div>
+    </div>
+    <div class="cta"><span class="btn btn-p" style="width:100%"><svg class="i"><use href="#i-shield"/></svg>Thanh toán <span data-t="total">1.290.000đ</span></span></div>
+  </section></div></figure>
+
+  <!-- A06 Tiền đang được giữ -->
+  <figure class="fr"><figcaption><b>A06 · Tiền của bạn đang được giữ an toàn</b><code>A06_DangGiu</code><span class="star">★ Điểm nhấn</span></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"></span><h1>Đã thanh toán</h1><span class="ib"><svg class="i"><use href="#i-x"/></svg></span></div>
+    <div class="body">
+      <div class="shield-hero"><svg><use href="#badge"/></svg><span class="lockb"><svg class="i"><use href="#i-lock"/></svg></span></div>
+      <div class="hero" style="padding-top:12px">
+        <span class="money hold">Đang giữ</span>
+        <h2>Tiền của bạn đang được giữ an toàn</h2>
+        <div class="amt">1.210.000đ</div>
+        <p class="mt4">Người bán <b style="color:var(--ink)">chưa nhận được tiền</b>. Tiền chỉ chuyển khi bạn xác nhận đã nhận đúng mô tả, hoặc sau 48 giờ kiểm tra.</p>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><span class="h3">Tiến trình đơn</span><span class="xs muted">#RR-24051<i class="mau">[MẪU]</i></span></div>
+        <div class="prog hold" data-at="1"></div>
+        <div class="who-holds">
+          <span class="n" style="background:var(--navy)"><svg style="width:20px;height:20px"><use href="#badge-l"/></svg></span>
+          <span class="sm grow">Đang giữ bởi <b>đối tác thanh toán có giấy phép</b><i class="mau">[MẪU]</i>. ReRally không giữ tiền.</span>
+        </div>
+      </div>
+      <div class="card row">
+        <svg class="i s20"><use href="#i-clock"/></svg>
+        <div class="grow"><div class="body15 strong">Hẹn nhận · Hôm nay 18:00</div><div class="xs muted">Sân pickleball Cầu Giấy<i class="mau">[MẪU]</i> · Minh T.</div></div>
+      </div>
+    </div>
+    <div class="cta"><span class="btn btn-s hug btn-sq"><svg class="i"><use href="#i-chat"/></svg></span><span class="btn btn-p">Theo dõi đơn</span></div>
+  </section></div></figure>
+
+  <!-- A07 Theo dõi đơn -->
+  <figure class="fr"><figcaption><b>A07 · Theo dõi đơn</b><code>A07_TheoDoi</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Đơn #RR-24051<i class="mau">[MẪU]</i></h1><span class="ib"><svg class="i"><use href="#i-chat"/></svg></span></div>
+    <div class="body">
+      <div class="card" style="margin-top:4px">
+        <div class="row" style="justify-content:space-between"><span class="sm muted">Tiền của bạn</span><span class="money hold">Đang giữ</span></div>
+        <div class="amt mt8">1.210.000đ</div>
+        <div class="row g8 xs muted mt4"><svg style="width:16px;height:16px"><use href="#badge"/></svg>Đối tác thanh toán có giấy phép đang giữ</div>
+        <div class="prog hold" data-at="2"></div>
+      </div>
+      <div class="card">
+        <span class="h3">Điểm hẹn nhận hàng</span>
+        <div class="map mt12"><span class="pin"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg></span><small>Bản đồ minh họa</small></div>
+        <div class="row mt12"><div class="grow"><div class="body15 strong">Sân pickleball Cầu Giấy<i class="mau">[MẪU]</i></div><div class="xs muted">Hôm nay 18:00 · Cổng chính</div></div><span class="vfd soft"><svg class="i"><use href="#i-check"/></svg>Người bán đã đến</span></div>
+      </div>
+      <div class="card">
+        <span class="h3">Kiểm tra nhanh trước khi đưa mã</span>
+        <div class="mt8">
+          <div class="ck-row"><svg class="i g"><use href="#i-check"/></svg><span>Khung nguyên vẹn, không nứt</span></div>
+          <div class="ck-row"><svg class="i g"><use href="#i-check"/></svg><span>Mặt vợt chỉ mòn nhẹ vùng giữa</span></div>
+          <div class="ck-row"><svg class="i g"><use href="#i-check"/></svg><span>Cán, viền đúng như ảnh</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cta"><span class="btn btn-p" style="width:100%"><svg class="i"><use href="#i-qr"/></svg>Hiện mã nhận hàng</span></div>
+  </section></div></figure>
+
+  <!-- A08 Mã nhận hàng – người mua -->
+  <figure class="fr"><span class="pair" style="width:828px"><span>Cặp màn hình QR · cùng đơn #RR-24051</span></span>
+  <figcaption><b>A08 · Mã nhận hàng (người mua)</b><code>A08_MaNhanHang</code><span class="star">★ Điểm nhấn</span></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-x"/></svg></span><h1>Mã nhận hàng</h1><span class="ib"><svg class="i"><use href="#i-sun"/></svg></span></div>
+    <div class="body">
+      <div class="card" style="margin-top:4px;text-align:center">
+        <div class="row" style="justify-content:space-between"><span class="sm muted">Đơn #RR-24051<i class="mau">[MẪU]</i></span><span class="money hold">Đang giữ</span></div>
+        <div class="qr-wrap"><div class="qr" data-seed="11"></div><span class="lg"><svg style="width:40px;height:40px"><use href="#logo"/></svg></span></div>
+        <div class="h3 mt12" style="letter-spacing:.12em">7K4P · 92QD</div>
+        <div class="xs muted mt4">Mã đổi mới sau <b style="color:var(--ink)">04:52</b> để tránh bị chụp lại</div>
+        <h2 class="h2 mt16">Đưa mã cho người bán quét</h2>
+        <p class="sm muted mt4">Chỉ đưa mã khi bạn đã cầm vợt và kiểm tra xong.</p>
+      </div>
+      <div class="notice info"><svg class="i"><use href="#i-info"/></svg><span>Người bán quét mã nghĩa là <b>bạn đã nhận hàng</b>. Tiền vẫn được giữ thêm <b>48 giờ</b> để bạn kiểm tra kỹ.</span></div>
+    </div>
+    <div class="cta"><span class="btn btn-g" style="width:100%">Vợt không như mô tả? Từ chối nhận</span></div>
+  </section></div></figure>
+
+  <!-- A08-P Người bán quét -->
+  <figure class="fr"><figcaption><b>A08-P · Quét mã (góc nhìn người bán)</b><code>A08-P_NguoiBanQuet</code><span class="star">★ Điểm nhấn</span></figcaption>
+  <div class="ph dark"><section class="screen scan">
+    <div class="cam"><div class="phone2"><div class="scrn"><div class="xs strong">Mã nhận hàng</div><div class="q qr" data-seed="11"></div><div class="xs mt8" style="letter-spacing:.1em">7K4P · 92QD</div></div></div></div>
+    <div class="hd" style="position:relative;z-index:2"><span class="ib"><svg class="i"><use href="#i-x"/></svg></span><h1>Quét mã người mua</h1><span class="ib"><svg class="i"><use href="#i-flash"/></svg></span></div>
+    <p class="body15" style="position:relative;z-index:2;text-align:center;padding:0 32px;opacity:.9">Đưa camera vào mã QR trên điện thoại của người mua</p>
+    <div class="vfx"><span class="cn c1"></span><span class="cn c2"></span><span class="cn c3"></span><span class="cn c4"></span><span class="line"></span></div>
+    <div class="scan-card on-dark">
+      <div class="row"><svg class="i s20" style="color:var(--lime)"><use href="#i-hand"/></svg><div class="grow sm">Chỉ quét khi đã <b>giao vợt tận tay</b>. Đơn #RR-24051<i class="mau">[MẪU]</i> · Người mua Hà N.</div></div>
+      <div class="row mt8"><span class="money hold s">Đang giữ</span><span class="xs" style="opacity:.8">Tiền về ví sau khi người mua kiểm tra 48 giờ</span></div>
+    </div>
+    <div class="scan-act"><span class="btn btn-s" style="background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)">Nhập mã thủ công</span></div>
+  </section></div></figure>
+
+  <!-- A09 Kiểm tra 48h -->
+  <figure class="fr"><figcaption><b>A09 · Đã nhận hàng · kiểm tra 48 giờ</b><code>A09_Kiem48h</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Đã nhận hàng</h1><span class="ib"><svg class="i"><use href="#i-chat"/></svg></span></div>
+    <div class="body">
+      <div class="card" style="margin-top:4px">
+        <div class="row" style="justify-content:space-between"><span class="sm muted">Thời gian kiểm tra còn lại</span><span class="money hold">Đang giữ</span></div>
+        <div class="cd mt8">47:12:05</div>
+        <div class="sm muted">Hết 48 giờ mà bạn không báo vấn đề, tiền sẽ tự động chuyển cho người bán.</div>
+        <div class="prog hold" data-at="3"></div>
+      </div>
+      <div class="card">
+        <span class="h3">Tự kiểm tra theo mô tả</span>
+        <p class="xs muted mt4">Đối chiếu với hạng B người bán đã khai</p>
+        <div data-multi class="mt4">
+          <button class="opt chk on">Khung nguyên vẹn, không nứt</button>
+          <button class="opt chk on">Mặt vợt chỉ mòn nhẹ vùng giữa</button>
+          <button class="opt chk on">Cán đã thay quấn cán mới</button>
+          <button class="opt chk">Viền trầy nhẹ một điểm</button>
+        </div>
+      </div>
+      <div class="card row" style="box-shadow:inset 0 0 0 1.5px var(--lock-dot)">
+        <div class="ring lock" style="width:40px;height:40px;margin:0;flex:none"><svg class="i s20"><use href="#i-alert"/></svg></div>
+        <div class="grow"><div class="body15 strong">Hàng không đúng mô tả?</div><div class="xs muted">Mở tranh chấp trước khi hết 48 giờ, tiền sẽ tạm khóa</div></div>
+        <svg class="i s20 muted"><use href="#i-chev"/></svg>
+      </div>
+    </div>
+    <div class="cta"><span class="btn btn-p" style="width:100%"><svg class="i"><use href="#i-check"/></svg>Hàng đúng mô tả – Giải ngân</span></div>
+  </section></div></figure>
+
+  <!-- A09-OV Xác nhận giải ngân -->
+  <figure class="fr"><figcaption><b>A09-OV · Xác nhận giải ngân</b><code>A09-OV_GiaiNgan</code><span class="ov">Overlay</span></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Đã nhận hàng</h1><span class="ib"></span></div>
+    <div class="body"><div class="card" style="margin-top:4px;height:220px"></div><div class="card" style="height:260px"></div></div>
+    <div class="dim"></div>
+    <div class="modal"><div class="mbox">
+      <div class="ring ok"><svg class="i"><use href="#i-check"/></svg></div>
+      <h3>Giải ngân cho người bán?</h3>
+      <p>Đối tác thanh toán sẽ chuyển <b style="color:var(--ink)">1.200.000đ</b> tiền hàng cho Minh T. Sau bước này bạn <b style="color:var(--ink)">không thể mở tranh chấp</b> cho đơn này nữa.</p>
+      <div class="acts"><span class="btn btn-s">Kiểm tra lại</span><span class="btn btn-p">Xác nhận</span></div>
+    </div></div>
+  </section></div></figure>
+
+  <!-- A10 Đánh giá -->
+  <figure class="fr"><figcaption><b>A10 · Hoàn tất & đánh giá</b><code>A10_DanhGia</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"></span><h1>Hoàn tất</h1><span class="ib"><svg class="i"><use href="#i-x"/></svg></span></div>
+    <div class="body">
+      <div class="card" style="margin-top:4px">
+        <div class="row" style="justify-content:space-between"><span class="sm muted">Đơn #RR-24051<i class="mau">[MẪU]</i></span><span class="money ok">Đã giải ngân</span></div>
+        <p class="sm mt8">Đối tác thanh toán đã chuyển tiền hàng cho người bán. Giao dịch hoàn tất.</p>
+        <div class="prog ok" data-at="5"></div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="av" style="margin:0 auto">MT</div>
+        <h3 class="h3 mt8">Bạn thấy Minh T. thế nào?</h3>
+        <div class="stars"><svg class="on"><use href="#i-star"/></svg><svg class="on"><use href="#i-star"/></svg><svg class="on"><use href="#i-star"/></svg><svg class="on"><use href="#i-star"/></svg><svg class="on"><use href="#i-star"/></svg></div>
+        <div class="chips mt16" data-multi style="justify-content:center"><button class="chip on">Đúng mô tả</button><button class="chip on">Đúng hẹn</button><button class="chip">Thân thiện</button><button class="chip">Hướng dẫn kỹ</button></div>
+      </div>
+      <div class="card">
+        <span class="h3">Hạng tình trạng có đúng không?</span>
+        <p class="xs muted mt4">Giúp ReRally chấm hạng chính xác hơn cho mọi người</p>
+        <div class="chips mt12" data-one><button class="chip on">Đúng hạng B</button><button class="chip">Tốt hơn mô tả</button><button class="chip">Kém hơn mô tả</button></div>
+      </div>
+    </div>
+    <div class="cta"><span class="btn btn-p" style="width:100%">Gửi đánh giá</span></div>
+  </section></div></figure>
+</div>
+
+<!-- ================================================================
+     HÀNG B – THANH LÝ VỢT CŨ (người bán lâu năm)
+     ================================================================ -->
+<div class="rowh" id="rowB"><span class="k">B</span><div><h2>Kịch bản B · Thanh lý vợt cũ</h2><p>Người bán chơi lâu năm · Đăng tin 5 bước → Chấm hạng → Gợi ý giá → Được thanh toán → Giao tại sân, quét mã người mua → Nhận Credit +10%</p></div></div>
+<div class="strip">
+
+  <!-- B01 -->
+  <figure class="fr"><figcaption><b>B01 · Đăng bán · chọn loại</b><code>B01_ChonLoai</code></figcaption>
+  <div class="ph"><section class="screen has-tabs">
+    <div class="hd"><span class="ib"></span><h1>Đăng bán</h1><span class="ib"></span></div>
+    <div class="wz"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <div class="wz-l">Bước 1/5 · Chọn loại</div>
+    <div class="body">
+      <div class="ttl">Bạn muốn bán gì?</div>
+      <p class="sub">Chọn đúng loại để ReRally hiện checklist tình trạng phù hợp.</p>
+      <div class="grid mt16" data-one>
+        <button class="pc" style="border:0;padding:0;text-align:left"><div class="pimg t1" style="height:112px"><svg style="width:88px;height:88px"><use href="#ill-paddle"/></svg></div><div class="info h3">Vợt pickleball</div></button>
+        <button class="pc on" style="border:0;padding:0;text-align:left;box-shadow:0 0 0 2px var(--navy)"><div class="pimg t2" style="height:112px"><svg style="width:88px;height:88px"><use href="#ill-badminton"/></svg></div><div class="info h3">Vợt cầu lông</div></button>
+        <button class="pc" style="border:0;padding:0;text-align:left"><div class="pimg t3" style="height:112px"><svg style="width:88px;height:88px;--c1:#FF7A1A;--c2:#0F2A44"><use href="#ill-shoe"/></svg></div><div class="info h3">Giày</div></button>
+        <button class="pc" style="border:0;padding:0;text-align:left"><div class="pimg t4" style="height:112px"><svg style="width:88px;height:88px"><use href="#ill-ball"/></svg></div><div class="info h3">Phụ kiện</div></button>
+      </div>
+      <div class="notice info"><svg class="i"><use href="#i-shield"/></svg><span>Người mua trả tiền trước qua Safe Pay, bạn không lo bị bùng hàng.</span></div>
+    </div>
+    <nav class="tabs" data-active="sell"></nav>
+  </section></div></figure>
+
+  <!-- B02 -->
+  <figure class="fr"><figcaption><b>B02 · Chụp ảnh + ảnh xác minh</b><code>B02_ChupAnh</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Vợt cầu lông</h1><span class="ib"></span></div>
+    <div class="wz"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="wz-l">Bước 2/5 · Chụp ảnh · 6/7 ảnh</div>
+    <div class="body">
+      <div class="card vf-card">
+        <span class="h3">Ảnh xác minh <span class="req">Bắt buộc</span></span>
+        <p class="sm muted mt4">Viết <b style="color:var(--ink)">mã tin</b> và <b style="color:var(--ink)">ngày hôm nay</b> lên giấy, đặt cạnh vợt rồi chụp chung.</p>
+        <div class="row g8 mt12"><span class="code">RR-7K2Q</span><span class="code l">03/12/2026</span><i class="mau">[MẪU]</i></div>
+        <div class="vfy"><svg class="pd1"><use href="#ill-badminton"/></svg><div class="paper">RR-7K2Q<br>03/12/2026</div><span class="slot" style="position:absolute;top:8px;right:8px;width:20px;height:20px;aspect-ratio:auto;border:0;padding:0;background:var(--ok-dot);border-radius:50%;color:#fff;box-shadow:none"><svg class="i" style="width:12px;height:12px;stroke-width:3.2"><use href="#i-check"/></svg></span></div>
+      </div>
+      <div class="card">
+        <span class="h3">Ảnh theo checklist</span>
+        <p class="xs muted mt4">Chụp rõ từng phần, nền sáng, không dùng ảnh mạng.</p>
+        <div class="slots">
+          <div class="slot filled"><svg class="ph2"><use href="#ill-badminton"/></svg><span class="cap">Mặt trước</span><span class="okb"><svg class="i"><use href="#i-check"/></svg></span></div>
+          <div class="slot filled"><svg class="ph2" style="--c2:#FF7A1A"><use href="#ill-badminton"/></svg><span class="cap">Mặt sau</span><span class="okb"><svg class="i"><use href="#i-check"/></svg></span></div>
+          <div class="slot filled"><svg class="ph2"><use href="#ill-badminton"/></svg><span class="cap">Khung</span><span class="okb"><svg class="i"><use href="#i-check"/></svg></span></div>
+          <div class="slot filled"><svg class="ph2"><use href="#ill-badminton"/></svg><span class="cap">Mặt lưới</span><span class="okb"><svg class="i"><use href="#i-check"/></svg></span></div>
+          <div class="slot filled"><svg class="ph2"><use href="#ill-badminton"/></svg><span class="cap">Cán</span><span class="okb"><svg class="i"><use href="#i-check"/></svg></span></div>
+          <div class="slot"><svg class="i"><use href="#i-camera"/></svg>Viền khung</div>
+        </div>
+      </div>
+    </div>
+    <div class="cta"><span class="btn dis" style="width:100%">Còn thiếu 1 ảnh</span></div>
+  </section></div></figure>
+
+  <!-- B03 -->
+  <figure class="fr"><figcaption><b>B03 · Checklist tình trạng</b><code>B03_Checklist</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Checklist tình trạng</h1><span class="ib"></span></div>
+    <div class="wz"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+    <div class="wz-l">Bước 3/5 · Trả lời 4 mục bắt buộc</div>
+    <div class="body">
+      <div class="card">
+        <label class="field" style="margin-top:0"><span>Tên sản phẩm (không ghi tên hãng nếu không chắc)</span><div class="inp">Vợt cầu lông khung carbon 4U<i class="mau">[MẪU]</i></div></label>
+      </div>
+      <div class="card"><span class="h3">Khung <span class="req">Bắt buộc</span></span>
+        <div data-one><button class="opt on">Nguyên vẹn, không nứt</button><button class="opt">Trầy sơn nhẹ, không ảnh hưởng</button><button class="opt">Trầy nhiều, móp hoặc có vết nứt</button></div></div>
+      <div class="card"><span class="h3">Mặt vợt (lưới) <span class="req">Bắt buộc</span></span>
+        <div data-one><button class="opt">Lưới mới, căng đều</button><button class="opt on">Lưới dùng được, hơi chùng</button><button class="opt">Đứt lưới hoặc cần đan lại</button></div></div>
+    </div>
+    <div class="cta"><span class="btn btn-p" style="width:100%">Chấm hạng</span></div>
+  </section></div></figure>
+
+  <!-- B04 -->
+  <figure class="fr"><figcaption><b>B04 · Kết quả chấm hạng</b><code>B04_ChamHang</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Kết quả chấm hạng</h1><span class="ib"></span></div>
+    <div class="wz"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+    <div class="wz-l">Bước 4/5 · Hạng tình trạng</div>
+    <div class="body">
+      <div class="hero" style="padding-top:16px">
+        <div class="gbig B">B</div>
+        <h2 style="margin-top:0">Hạng B · Dấu sử dụng nhẹ</h2>
+        <p class="sm">Chấm từ 7 ảnh và 4 mục checklist. Người mua thấy hạng cùng toàn bộ ảnh của bạn.</p>
+      </div>
+      <div style="padding:0 16px"><div class="gscale"><div><b>A</b>Như mới</div><div class="on"><b>B</b>Dấu sử dụng nhẹ</div><div><b>C</b>Hao mòn rõ</div></div></div>
+      <div class="card"><span class="h3">Lý do theo từng mục</span>
+        <div class="mt8">
+          <div class="git"><span class="lbl">Khung</span><span class="grow">Nguyên vẹn, không nứt</span><span class="sc" style="background:var(--lime)">Tốt</span></div>
+          <div class="git"><span class="lbl">Mặt vợt</span><span class="grow">Lưới hơi chùng</span><span class="sc">Nhẹ</span></div>
+          <div class="git"><span class="lbl">Cán</span><span class="grow">Đã thay quấn cán</span><span class="sc">Nhẹ</span></div>
+          <div class="git"><span class="lbl">Viền</span><span class="grow">Trầy nhẹ vài điểm</span><span class="sc">Nhẹ</span></div>
+        </div></div>
+      <div class="card row"><svg class="i s20"><use href="#i-store"/></svg><div class="grow"><div class="body15 strong">Thêm huy hiệu Đã kiểm định</div><div class="xs muted">Đặt ReRally Check · 80.000đ<i class="mau">[MẪU]</i></div></div><button class="tg"></button></div>
+    </div>
+    <div class="cta"><span class="btn btn-p" style="width:100%">Xem gợi ý giá</span></div>
+  </section></div></figure>
+
+  <!-- B05 -->
+  <figure class="fr"><figcaption><b>B05 · Gợi ý giá</b><code>B05_GoiYGia</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Đặt giá</h1><span class="ib"></span></div>
+    <div class="wz"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <div class="wz-l">Bước 5/5 · Giá bán</div>
+    <div class="body">
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><span class="h3">Gợi ý cho hạng B</span><span class="vd mid">Hợp lý</span></div>
+        <div class="h2 mt4">770.000đ – 940.000đ<i class="mau">[MẪU]</i></div>
+        <div class="rb-tr"><i class="lo"></i><i class="mid"></i><i class="hi"></i><span class="tip" style="left:49%">Giá của bạn</span><span class="mk" style="left:49%"></span></div>
+        <div class="rb-lb"><span style="left:33.33%">770.000đ</span><span style="left:66.67%">940.000đ</span></div>
+        <div class="rb-zn"><span>Dễ bán nhanh</span><span>Hợp lý</span><span>Có thể bán chậm hơn</span></div>
+        <p class="xs muted mt8">Từ giá các tin rao tương tự. Khoảng giá là số minh họa.</p>
+      </div>
+      <div class="card">
+        <label class="field" style="margin-top:0"><span>Giá bán của bạn</span><div class="price-in"><b>850.000</b><span>đ</span></div></label>
+        <div class="chips mt12" data-one><button class="chip">Bán nhanh</button><button class="chip on">Giá gợi ý</button><button class="chip">Giá cao</button></div>
+      </div>
+      <div class="card">
+        <span class="h3">Bạn dự kiến nhận</span>
+        <div class="kv mt8"><span>Phí giao dịch 5%<i class="mau">[MẪU]</i></span><b>− 42.500đ</b></div>
+        <div class="kv tot"><span>Nhận về ví</span><span>807.500đ</span></div>
+        <div class="notice ok in-card"><svg class="i"><use href="#i-spark"/></svg><span>Nhận bằng <b>ReRally Credit</b> để được thêm 10%: <b>888.250đ</b> Credit.</span></div>
+      </div>
+    </div>
+    <div class="cta"><span class="btn btn-p" style="width:100%">Đăng tin</span></div>
+  </section></div></figure>
+
+  <!-- B06 -->
+  <figure class="fr"><figcaption><b>B06 · Tin đã đăng</b><code>B06_DaDang</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"></span><h1>Đăng tin</h1><span class="ib"><svg class="i"><use href="#i-x"/></svg></span></div>
+    <div class="body">
+      <div class="hero" style="padding-top:32px"><div class="ring navy"><svg class="i"><use href="#i-check"/></svg></div><h2>Tin đã được đăng!</h2><p>Người mua quanh Đống Đa, Cầu Giấy đã thấy tin của bạn.</p></div>
+      <div class="lr" style="margin-top:24px"><div class="pimg t2"><span class="gr B">B</span><svg><use href="#ill-badminton"/></svg></div>
+        <div class="grow"><div class="nm">Vợt cầu lông khung carbon 4U<i class="mau">[MẪU]</i></div><div class="pr">850.000đ</div>
+          <div class="row g4 mt8" style="flex-wrap:wrap"><span class="vfd soft"><svg class="i"><use href="#i-shield"/></svg>Safe Pay</span><span class="vfd soft">Mã tin RR-7K2Q</span></div></div></div>
+      <div class="notice info"><svg class="i"><use href="#i-bell"/></svg><span>Khi có người thanh toán, bạn nhận thông báo kèm lịch hẹn giao tại sân.</span></div>
+    </div>
+    <div class="cta"><span class="btn btn-s">Chia sẻ tin</span><span class="btn btn-p">Xem tin</span></div>
+  </section></div></figure>
+
+  <!-- B07 -->
+  <figure class="fr"><figcaption><b>B07 · Thông báo: người mua đã thanh toán</b><code>B07_ThongBao</code></figcaption>
+  <div class="ph dark"><section class="screen lockscr">
+    <div class="body" style="padding-bottom:0">
+      <div class="ls-date">Thứ Năm, 3 tháng 12</div>
+      <div class="ls-time">9:41</div>
+      <div class="notif">
+        <div class="row" style="align-items:flex-start">
+          <svg class="app"><use href="#logo"/></svg>
+          <div class="grow">
+            <div class="row" style="justify-content:space-between"><b class="sm">ReRally</b><span class="xs muted">bây giờ</span></div>
+            <div class="body15 strong">Người mua đã thanh toán</div>
+            <div class="sm">850.000đ cho Vợt cầu lông khung carbon 4U đang được giữ an toàn. Hẹn giao tại sân hôm nay 19:00.<i class="mau">[MẪU]</i></div>
+          </div>
+        </div>
+      </div>
+      <p class="xs" style="text-align:center;opacity:.7;margin-top:16px">Chạm vào thông báo để mở đơn</p>
+    </div>
+  </section></div></figure>
+
+  <!-- B08 -->
+  <figure class="fr"><figcaption><b>B08 · Đơn bán · hẹn giao tại sân</b><code>B08_DonBan</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Đơn bán #RR-24077<i class="mau">[MẪU]</i></h1><span class="ib"><svg class="i"><use href="#i-chat"/></svg></span></div>
+    <div class="body">
+      <div class="card" style="margin-top:4px">
+        <div class="row" style="justify-content:space-between"><span class="sm muted">Người mua đã thanh toán</span><span class="money hold">Đang giữ</span></div>
+        <div class="amt mt8">850.000đ</div>
+        <div class="row g8 xs muted mt4"><svg style="width:16px;height:16px"><use href="#badge"/></svg>Đối tác thanh toán có giấy phép đang giữ</div>
+        <div class="prog hold" data-at="1"></div>
+      </div>
+      <div class="notice info"><svg class="i"><use href="#i-shield"/></svg><span>Người mua đã trả tiền trước, bạn yên tâm mang vợt đến sân.</span></div>
+      <div class="card">
+        <div class="row"><svg class="i s20"><use href="#i-clock"/></svg><div class="grow"><div class="body15 strong">Hôm nay 19:00</div><div class="xs muted">Sân cầu lông Đống Đa<i class="mau">[MẪU]</i> · Người mua: Lan A.<i class="mau">[MẪU]</i></div></div></div>
+        <div class="divider"></div>
+        <span class="h3">Khi gặp người mua</span>
+        <ol class="steps3" style="margin-top:8px"><li><span>Cho người mua xem và kiểm tra vợt</span></li><li><span>Người mua mở <b>Mã nhận hàng</b> trong app</span></li><li><span>Bạn quét mã để xác nhận đã giao</span></li></ol>
+      </div>
+    </div>
+    <div class="cta"><span class="btn btn-p" style="width:100%"><svg class="i"><use href="#i-qr"/></svg>Quét mã người mua</span></div>
+  </section></div></figure>
+
+  <!-- B09 -->
+  <figure class="fr"><figcaption><b>B09 · Quét mã người mua</b><code>B09_QuetMa</code></figcaption>
+  <div class="ph dark"><section class="screen scan">
+    <div class="cam"><div class="phone2"><div class="scrn"><div class="xs strong">Mã nhận hàng</div><div class="q qr" data-seed="29"></div><div class="xs mt8" style="letter-spacing:.1em">M3TR · 5HXA</div></div></div></div>
+    <div class="hd" style="position:relative;z-index:2"><span class="ib"><svg class="i"><use href="#i-x"/></svg></span><h1>Quét mã người mua</h1><span class="ib"><svg class="i"><use href="#i-flash"/></svg></span></div>
+    <p class="body15" style="position:relative;z-index:2;text-align:center;padding:0 32px;opacity:.9">Đưa camera vào mã QR trên điện thoại của người mua</p>
+    <div class="vfx"><span class="cn c1"></span><span class="cn c2"></span><span class="cn c3"></span><span class="cn c4"></span><span class="line"></span></div>
+    <div class="scan-card on-dark">
+      <div class="row"><svg class="i s20" style="color:var(--lime)"><use href="#i-hand"/></svg><div class="grow sm">Chỉ quét khi đã <b>giao vợt tận tay</b>. Đơn #RR-24077<i class="mau">[MẪU]</i> · Người mua Lan A.</div></div>
+    </div>
+    <div class="scan-act"><span class="btn btn-s" style="background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)">Nhập mã thủ công</span></div>
+  </section></div></figure>
+
+  <!-- B10 -->
+  <figure class="fr"><figcaption><b>B10 · Đã giao · chờ 48 giờ</b><code>B10_DaGiao</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"></span><h1>Đã giao hàng</h1><span class="ib"><svg class="i"><use href="#i-x"/></svg></span></div>
+    <div class="body">
+      <div class="hero" style="padding-top:24px">
+        <div class="ring navy"><svg class="i"><use href="#i-check"/></svg></div>
+        <span class="money hold">Đang giữ</span>
+        <h2>Đã xác nhận giao vợt</h2>
+        <p>Người mua có 48 giờ để kiểm tra. Hết thời gian này hoặc khi người mua xác nhận, tiền sẽ về ví của bạn.</p>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><span class="sm muted">Dự kiến về ví</span><span class="cd" style="font-size:16px;line-height:24px">trước 19:04, 05/12</span></div>
+        <div class="prog hold" data-at="3"></div>
+      </div>
+      <div class="card row"><svg class="i s20"><use href="#i-wallet"/></svg><div class="grow"><div class="body15 strong">807.500đ hoặc 888.250đ Credit</div><div class="xs muted">Bạn chọn cách nhận khi tiền được giải ngân</div></div></div>
+    </div>
+    <div class="cta"><span class="btn btn-s">Về đơn bán</span><span class="btn btn-p">Đăng bán tiếp</span></div>
+  </section></div></figure>
+
+  <!-- B11 -->
+  <figure class="fr"><figcaption><b>B11 · Ví: rút tiền hoặc Credit +10%</b><code>B11_Vi</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Ví ReRally</h1><span class="ib"></span></div>
+    <div class="body">
+      <div class="wcard on-dark">
+        <div class="row" style="justify-content:space-between;position:relative;z-index:1"><span class="sm" style="opacity:.85">Từ đơn RR-24077<i class="mau">[MẪU]</i></span><span class="money ok">Đã giải ngân</span></div>
+        <div class="amt" style="margin:8px 0">807.500đ</div>
+        <div class="xs" style="opacity:.85">Người mua đã xác nhận hàng đúng mô tả. Chọn cách nhận tiền:</div>
+      </div>
+      <div style="padding:0 16px" data-one>
+        <button class="rc"><span class="rd"></span><span class="grow"><b>Rút về ngân hàng</b><span class="d">Tài khoản ••••1234<i class="mau">[MẪU]</i> · Phí rút 0đ<i class="mau">[MẪU]</i></span></span><span class="h3">807.500đ</span></button>
+        <button class="rc on"><span class="rd"></span><span class="grow"><b>Nhận ReRally Credit<span class="badge10">+10%</span></b><span class="d">Dùng mua đồ trên ReRally. Credit không rút ra tiền mặt.</span></span><span class="h3">888.250đ</span></button>
+      </div>
+      <div class="card">
+        <span class="h3">Lịch sử ví</span>
+        <div class="kv mt8"><span>RR-24077 · giải ngân</span><b style="color:var(--ok)">+ 807.500đ</b></div>
+        <div class="kv"><span>RR-23910 · giải ngân<i class="mau">[MẪU]</i></span><b style="color:var(--ok)">+ 300.000đ</b></div>
+        <div class="kv"><span>Rút về ngân hàng<i class="mau">[MẪU]</i></span><b>− 300.000đ</b></div>
+      </div>
+    </div>
+    <div class="cta"><span class="btn btn-p" style="width:100%">Nhận 888.250đ Credit</span></div>
+  </section></div></figure>
+
+  <!-- B12 -->
+  <figure class="fr"><figcaption><b>B12 · Hoàn tất</b><code>B12_HoanTat</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"></span><h1>Hoàn tất</h1><span class="ib"><svg class="i"><use href="#i-x"/></svg></span></div>
+    <div class="body">
+      <div class="hero" style="padding-top:48px"><div class="ring ok"><svg class="i"><use href="#i-spark"/></svg></div><h2>Đã cộng 888.250đ Credit</h2><p>Bạn được thêm 10% so với rút tiền. Dùng Credit để lên đời cây vợt mới ngay trên ReRally.</p></div>
+      <div class="card">
+        <div class="kv"><span>Giá bán</span><b>850.000đ</b></div>
+        <div class="kv"><span>Phí giao dịch<i class="mau">[MẪU]</i></span><b>− 42.500đ</b></div>
+        <div class="kv"><span>Thưởng Credit 10%</span><b style="color:var(--ok)">+ 80.750đ</b></div>
+        <div class="kv tot"><span>Bạn nhận</span><span>888.250đ Credit</span></div>
+      </div>
+    </div>
+    <div class="cta"><span class="btn btn-s">Đăng bán tiếp</span><span class="btn btn-p">Mua vợt mới</span></div>
+  </section></div></figure>
+</div>
+
+<!-- ================================================================
+     HÀNG C – HÀNG KHÔNG ĐÚNG MÔ TẢ
+     ================================================================ -->
+<div class="rowh" id="rowC"><span class="k">C</span><div><h2>Kịch bản C · Hàng không đúng mô tả</h2><p>Người mua · Đơn trong 48 giờ → Mở tranh chấp → Tiền tạm khóa → Tiến trình xử lý → Hoàn tiền · cuối hàng: 2 màn dùng chung</p></div></div>
+<div class="strip">
+
+  <!-- C01 -->
+  <figure class="fr"><figcaption><b>C01 · Đơn trong 48 giờ kiểm tra</b><code>C01_Don48h</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Đơn #RR-24102<i class="mau">[MẪU]</i></h1><span class="ib"><svg class="i"><use href="#i-chat"/></svg></span></div>
+    <div class="body">
+      <div class="card row" style="margin-top:4px">
+        <div class="pimg t3" style="width:64px;height:64px;border-radius:12px;flex:none"><img class="ph" src="assets/giay-nike-tren.jpg" alt="" style="object-position:50% 45%"></div>
+        <div class="grow"><div class="sm">Giày cầu lông size 42<i class="mau">[MẪU]</i></div><div class="row g8 mt4"><span class="gr s A">A</span><span class="xs muted">Người bán khai: như mới</span></div></div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><span class="sm muted">Thời gian kiểm tra còn lại</span><span class="money hold">Đang giữ</span></div>
+        <div class="cd mt8">31:12:40</div>
+        <div class="sm muted"><b style="color:var(--ink)">650.000đ</b> vẫn do đối tác thanh toán giữ. Người bán chưa nhận được tiền.</div>
+        <div class="prog hold" data-at="3"></div>
+      </div>
+      <div class="card row" style="box-shadow:inset 0 0 0 1.5px var(--lock-dot)">
+        <div class="ring lock" style="width:44px;height:44px;margin:0;flex:none"><svg class="i" style="width:22px;height:22px"><use href="#i-alert"/></svg></div>
+        <div class="grow"><div class="body15 strong">Hàng không đúng mô tả?</div><div class="xs muted">Mở tranh chấp trước khi hết 48 giờ. Tiền sẽ được tạm khóa ngay.</div></div>
+        <svg class="i s20 muted"><use href="#i-chev"/></svg>
+      </div>
+    </div>
+    <div class="cta"><span class="btn btn-s">Mở tranh chấp</span><span class="btn btn-p">Đúng mô tả</span></div>
+  </section></div></figure>
+
+  <!-- C02 -->
+  <figure class="fr"><figcaption><b>C02 · Mở tranh chấp + bằng chứng</b><code>C02_MoTranhChap</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Mở tranh chấp</h1><span class="ib"></span></div>
+    <div class="body">
+      <div class="sec" style="margin-top:4px"><h2>Vấn đề bạn gặp</h2></div>
+      <div style="padding:0 16px" data-one>
+        <button class="rc on"><span class="rd"></span><span><b>Tình trạng kém hơn hạng đã khai</b><span class="d">Ví dụ: khai hạng A nhưng mòn, trầy rõ</span></span></button>
+        <button class="rc"><span class="rd"></span><span><b>Hư hỏng không được mô tả</b></span></button>
+        <button class="rc"><span class="rd"></span><span><b>Sai sản phẩm, sai size</b></span></button>
+      </div>
+      <div class="card">
+        <label class="field" style="margin-top:0"><span>Mô tả cụ thể</span><div class="inp foc">Đế giày mòn rõ ở mũi và gót, có vết keo bong ở mép. Tin đăng ghi hạng A – như mới.</div></label>
+        <div class="field"><span>Bằng chứng: ảnh, video lúc mở hàng</span>
+          <div class="thumbs">
+            <div class="th"><img class="ph" src="assets/giay-nike-de.jpg" alt=""></div>
+            <div class="th"><img class="ph" src="assets/giay-nike-ben.jpg" alt=""></div>
+            <div class="th"><img class="ph" src="assets/giay-nike-tren.jpg" alt=""><span class="play"><svg><use href="#i-play"/></svg></span></div>
+            <div class="th add"><svg class="i"><use href="#i-upload"/></svg></div>
+          </div>
+          <div class="xs muted mt8">2 ảnh · 1 video 0:18</div>
+        </div>
+      </div>
+      <div class="notice lock"><svg class="i"><use href="#i-lock"/></svg><span>Khi gửi, <b>650.000đ</b> chuyển sang <b>Tạm khóa</b>. Người bán không nhận được tiền cho đến khi có kết quả.</span></div>
+    </div>
+    <div class="cta"><span class="btn btn-p" style="width:100%">Gửi tranh chấp</span></div>
+  </section></div></figure>
+
+  <!-- C03 -->
+  <figure class="fr"><figcaption><b>C03 · Tiền đã được tạm khóa</b><code>C03_TamKhoa</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"></span><h1>Đã mở tranh chấp</h1><span class="ib"><svg class="i"><use href="#i-x"/></svg></span></div>
+    <div class="body">
+      <div class="hero">
+        <div class="ring lock"><svg class="i"><use href="#i-lock"/></svg></div>
+        <span class="money lock">Tạm khóa – tranh chấp</span>
+        <h2>Tiền đã được tạm khóa</h2>
+        <p><b style="color:var(--ink)">650.000đ</b> vẫn do đối tác thanh toán giữ và không thể chuyển cho người bán trong lúc ReRally xử lý.</p>
+      </div>
+      <div class="card">
+        <div class="prog lock" data-at="3"></div>
+        <div class="kv mt16"><span>Mã tranh chấp</span><b>TC-0193<i class="mau">[MẪU]</i></b></div>
+        <div class="kv"><span>Người bán phản hồi trong</span><b>24 giờ<i class="mau">[MẪU]</i></b></div>
+        <div class="kv"><span>Dự kiến có kết quả</span><b>3 ngày làm việc<i class="mau">[MẪU]</i></b></div>
+      </div>
+      <div class="notice info"><svg class="i"><use href="#i-info"/></svg><span>Giữ nguyên hiện trạng sản phẩm và hộp, chưa dùng thêm, để việc đối chiếu được chính xác.</span></div>
+    </div>
+    <div class="cta"><span class="btn btn-p" style="width:100%">Xem tiến trình xử lý</span></div>
+  </section></div></figure>
+
+  <!-- C04 -->
+  <figure class="fr"><figcaption><b>C04 · Tiến trình xử lý</b><code>C04_TienTrinh</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><h1>Tranh chấp TC-0193<i class="mau">[MẪU]</i></h1><span class="ib"></span></div>
+    <div class="body">
+      <div class="card" style="margin-top:4px">
+        <div class="row" style="justify-content:space-between"><span class="sm muted">Tiền của bạn</span><span class="money lock">Tạm khóa – tranh chấp</span></div>
+        <div class="amt mt8">650.000đ</div>
+        <div class="row g8 xs muted mt4"><svg style="width:16px;height:16px"><use href="#badge"/></svg>Đối tác thanh toán có giấy phép đang giữ</div>
+      </div>
+      <div class="card">
+        <span class="h3">Tiến trình xử lý</span>
+        <ul class="tl lock mt16">
+          <li class="done"><span class="dot"><svg class="i"><use href="#i-check"/></svg></span><b>Bạn mở tranh chấp</b><div class="t">01/12 · 10:24<i class="mau">[MẪU]</i></div><p>Gửi 2 ảnh, 1 video. Tiền chuyển sang Tạm khóa.</p></li>
+          <li class="done"><span class="dot"><svg class="i"><use href="#i-check"/></svg></span><b>Người bán phản hồi</b><div class="t">01/12 · 15:02<i class="mau">[MẪU]</i></div><p>“Mình chụp thiếu phần đế, đồng ý nhận lại hàng.”</p></li>
+          <li class="done"><span class="dot"><svg class="i"><use href="#i-check"/></svg></span><b>ReRally xem xét bằng chứng</b><div class="t">02/12 · 09:30<i class="mau">[MẪU]</i></div><p>Đối chiếu ảnh xác minh lúc đăng tin với ảnh, video của bạn.</p></li>
+          <li class="cur"><span class="dot"></span><b>Kết luận: hoàn tiền toàn bộ</b><div class="t">02/12 · 11:00<i class="mau">[MẪU]</i></div><p>Trả hàng tại sân hoặc cửa hàng đối tác, sau đó tiền được hoàn.</p></li>
+          <li class="todo"><span class="dot"></span><b>Hoàn tiền về phương thức ban đầu</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="cta"><span class="btn btn-s hug btn-sq"><svg class="i"><use href="#i-help"/></svg></span><span class="btn btn-p">Đã trả hàng · Xem hoàn tiền</span></div>
+  </section></div></figure>
+
+  <!-- C05 -->
+  <figure class="fr"><figcaption><b>C05 · Đã hoàn tiền</b><code>C05_HoanTien</code></figcaption>
+  <div class="ph"><section class="screen">
+    <div class="hd"><span class="ib"></span><h1>Hoàn tiền</h1><span class="ib"><svg class="i"><use href="#i-x"/></svg></span></div>
+    <div class="body">
+      <div class="hero" style="padding-top:32px">
+        <div class="ring ok"><svg class="i"><use href="#i-refresh"/></svg></div>
+        <span class="money ok">Đã hoàn tiền</span>
+        <h2>Đã hoàn 650.000đ</h2>
+        <p>Đối tác thanh toán đã hoàn tiền về ví điện tử bạn dùng khi thanh toán. Thời gian tiền về tùy ví, ngân hàng.<i class="mau">[MẪU]</i></p>
+      </div>
+      <div class="card">
+        <div class="kv"><span>Đơn</span><b>#RR-24102<i class="mau">[MẪU]</i></b></div>
+        <div class="kv"><span>Tranh chấp</span><b>TC-0193 · Đã đóng</b></div>
+        <div class="kv"><span>Kết luận</span><b>Hàng không đúng mô tả</b></div>
+        <div class="kv tot"><span>Số tiền hoàn</span><span>650.000đ</span></div>
+      </div>
+      <div class="notice info"><svg class="i"><use href="#i-shield"/></svg><span>Người bán chưa từng nhận tiền của đơn này. Đó là cách Safe Pay bảo vệ bạn.</span></div>
+    </div>
+    <div class="cta"><span class="btn btn-s">Về đơn hàng</span><span class="btn btn-p">Tiếp tục mua</span></div>
+  </section></div></figure>
+
+  <span class="sep"></span>
+
+  <!-- S01 Đơn hàng -->
+  <figure class="fr"><figcaption><b>S01 · Đơn hàng</b><code>S01_DonHang</code><span class="ov">Dùng chung</span></figcaption>
+  <div class="ph"><section class="screen has-tabs">
+    <div class="hd"><span class="ib"></span><h1>Đơn hàng</h1><span class="ib"></span></div>
+    <div class="segc"><span class="on">Đang mua</span><span>Đang bán</span></div>
+    <div class="body">
+      <div class="oi"><div class="pimg t1"><img class="ph" src="assets/vot-pk-truoc.jpg" alt="" style="object-position:50% 35%"></div><div class="grow"><div class="nm">Vợt pickleball mặt carbon 16mm<i class="mau">[MẪU]</i></div><div class="xs muted">Nhận tại sân · Hôm nay 18:00</div><span class="money s hold">Đang giữ</span></div><svg class="i s20" style="color:var(--icon)"><use href="#i-chev"/></svg></div>
+      <div class="oi"><div class="pimg t3"><img class="ph" src="assets/giay-nike-tren.jpg" alt="" style="object-position:50% 45%"></div><div class="grow"><div class="nm">Giày cầu lông size 42<i class="mau">[MẪU]</i></div><div class="xs muted">Đang xử lý tranh chấp</div><span class="money s lock">Tạm khóa</span></div><svg class="i s20" style="color:var(--icon)"><use href="#i-chev"/></svg></div>
+      <div class="oi"><div class="pimg t2"><svg><use href="#ill-ball"/></svg></div><div class="grow"><div class="nm">Bộ 3 bóng pickleball<i class="mau">[MẪU]</i></div><div class="xs muted">Hoàn tất</div><span class="money s ok">Đã giải ngân</span></div><svg class="i s20" style="color:var(--icon)"><use href="#i-chev"/></svg></div>
+    </div>
+    <nav class="tabs" data-active="orders"></nav>
+  </section></div></figure>
+
+  <!-- S02 Tài khoản -->
+  <figure class="fr"><figcaption><b>S02 · Tài khoản</b><code>S02_TaiKhoan</code><span class="ov">Dùng chung</span></figcaption>
+  <div class="ph"><section class="screen has-tabs">
+    <div class="hd"><span class="ib"></span><h1>Tài khoản</h1><span class="ib"></span></div>
+    <div class="body">
+      <div class="card row" style="margin-top:4px"><div class="av" style="width:56px;height:56px;font-size:18px">HN</div><div class="grow"><div class="h3">Hà N.<i class="mau">[MẪU]</i></div><div class="xs muted">Thành viên từ 2026 · Đã xác minh số điện thoại</div></div></div>
+      <div class="wcard on-dark" style="margin-top:12px">
+        <div class="sm" style="opacity:.85;position:relative;z-index:1">Ví ReRally</div>
+        <div class="amt" style="margin:4px 0">888.250đ<i class="mau">[MẪU]</i></div>
+        <div class="row g8 xs" style="opacity:.9"><svg class="i s16" style="color:var(--lime)"><use href="#i-spark"/></svg>Credit nhận được cộng thêm 10%</div>
+      </div>
+      <div class="menu">
+        <div><svg class="i s20"><use href="#i-list"/></svg>Tin đăng của tôi<svg class="i chev"><use href="#i-chev"/></svg></div>
+        <div><svg class="i s20"><use href="#i-star"/></svg>Đánh giá của tôi<svg class="i chev"><use href="#i-chev"/></svg></div>
+        <div><svg class="i s20"><use href="#i-shield"/></svg>Safe Pay hoạt động thế nào?<svg class="i chev"><use href="#i-chev"/></svg></div>
+        <div><svg class="i s20"><use href="#i-check"/></svg>Cách chấm hạng A/B/C<svg class="i chev"><use href="#i-chev"/></svg></div>
+        <div><svg class="i s20"><use href="#i-store"/></svg>Điểm ReRally Check<svg class="i chev"><use href="#i-chev"/></svg></div>
+      </div>
+    </div>
+    <nav class="tabs" data-active="me"></nav>
+  </section></div></figure>
+</div>
+
+<!-- ================================================================
+     DESKTOP 1440
+     ================================================================ -->
+<div class="rowh" id="desktop"><span class="k">D</span><div><h2>Desktop 1440 · Hình 4.4 – 4.6</h2><p>Lưới 12 cột, nội dung rộng 1200, lề 120. Cùng token và component với bản di động.</p></div></div>
+
+<!-- D1 Trang chủ -->
+<figure class="dfr"><figcaption><b>Hình 4.4 · D01 Trang chủ</b><code>D01_TrangChu · 1440 × <span data-h></span></code></figcaption>
+<div class="dk">
+  <div class="dnav"><div class="wrap">
+    <div class="logo"><svg><use href="#logo"/></svg>ReRally</div>
+    <div class="search"><svg class="i"><use href="#i-search"/></svg>Tìm vợt, giày, phụ kiện…</div>
+    <div class="lk"><span>Pickleball</span><span>Cầu lông</span><span>Giày</span><span>Phụ kiện</span></div>
+    <div class="ic"><span class="ib"><svg class="i"><use href="#i-bell"/></svg></span><span class="ib"><svg class="i"><use href="#i-receipt"/></svg></span><span class="btn btn-p m hug"><svg class="i"><use href="#i-plus"/></svg>Đăng bán</span><div class="av s" style="margin-left:8px">HN</div></div>
+  </div></div>
+  <div class="dhero"><div class="wrap">
+    <div>
+      <span class="vfd" style="background:rgba(200,243,29,.16);color:var(--lime)"><svg class="i"><use href="#i-pin"/></svg>Hà Nội · nhận tại sân</span>
+      <h1 class="display mt16">Đồ cũ, chơi mới –<br>tiền an toàn.</h1>
+      <p class="body15 mt12" style="opacity:.85;max-width:520px">Mua bán vợt pickleball, cầu lông, giày đã qua sử dụng. Tiền do đối tác thanh toán có giấy phép giữ, chỉ chuyển cho người bán khi bạn xác nhận.</p>
+      <div class="row mt24"><span class="btn btn-p hug"><svg class="i"><use href="#i-search"/></svg>Tìm vợt gần bạn</span><span class="btn btn-g on-dark hug" style="box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)">Thanh lý vợt cũ</span></div>
+    </div>
+    <div class="card" style="padding:24px">
+      <div class="row"><svg style="width:48px;height:48px;flex:none"><use href="#badge"/></svg><div><div class="h3">ReRally Safe Pay</div><div class="sm muted">3 bước giữ tiền cho bạn</div></div></div>
+      <ol class="steps3"><li><span>Thanh toán, tiền <span class="money s hold">Đang giữ</span></span></li><li><span>Nhận hàng, người bán quét mã của bạn, có 48 giờ kiểm tra</span></li><li><span>Bạn xác nhận thì <span class="money s ok">Đã giải ngân</span>, có vấn đề thì <span class="money s lock">Tạm khóa</span></span></li></ol>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <div class="dcats">
+      <div class="dcat"><svg><use href="#ill-paddle"/></svg><div>Vợt pickleball<span>Mặt carbon, composite…</span></div></div>
+      <div class="dcat"><svg><use href="#ill-badminton"/></svg><div>Vợt cầu lông<span>Khung carbon, nhôm…</span></div></div>
+      <div class="dcat"><svg style="--c1:#FF7A1A"><use href="#ill-shoe"/></svg><div>Giày<span>Cầu lông, pickleball</span></div></div>
+      <div class="dcat"><svg><use href="#ill-ball"/></svg><div>Phụ kiện<span>Bóng, quấn cán, túi</span></div></div>
+    </div>
+    <div class="dsec"><h2>Gần bạn · nhận tại sân</h2><div class="row g8"><span class="chip on">Tất cả</span><span class="chip">Hạng A, B</span><span class="chip">Đã kiểm định</span><span class="lnk" style="margin-left:16px">Xem tất cả</span></div></div>
+    <div class="dgrid5">
+      <div class="pc"><div class="pimg t1"><span class="gr B">B</span><span class="spb"><svg><use href="#badge-l"/></svg></span><img class="ph" src="assets/vot-pk-truoc.jpg" alt="" style="object-position:50% 35%"></div><div class="info"><div class="nm">Vợt pickleball mặt carbon 16mm<i class="mau">[MẪU]</i></div><div class="pr">1.200.000đ</div><div class="loc"><svg class="i"><use href="#i-pin"/></svg>Cầu Giấy · Nhận tại sân</div></div></div>
+      <div class="pc"><div class="pimg t2"><span class="gr A">A</span><span class="spb"><svg><use href="#badge-l"/></svg></span><svg><use href="#ill-badminton"/></svg><span class="vfd solid"><svg class="i"><use href="#i-check"/></svg>Đã kiểm định</span></div><div class="info"><div class="nm">Vợt cầu lông khung nhôm<i class="mau">[MẪU]</i></div><div class="pr">450.000đ</div><div class="loc"><svg class="i"><use href="#i-pin"/></svg>Đống Đa</div></div></div>
+      <div class="pc"><div class="pimg t3"><span class="gr B">B</span><span class="spb"><svg><use href="#badge-l"/></svg></span><img class="ph" src="assets/giay-asics-hop.jpg" alt="" style="object-position:50% 60%"></div><div class="info"><div class="nm">Giày pickleball size 41<i class="mau">[MẪU]</i></div><div class="pr">520.000đ</div><div class="loc"><svg class="i"><use href="#i-pin"/></svg>Ba Đình</div></div></div>
+      <div class="pc"><div class="pimg t4"><span class="gr C">C</span><span class="spb"><svg><use href="#badge-l"/></svg></span><svg style="--c1:#5B6B7D;--c2:#FF7A1A"><use href="#ill-paddle"/></svg></div><div class="info"><div class="nm">Vợt pickleball sợi thủy tinh<i class="mau">[MẪU]</i></div><div class="pr">380.000đ</div><div class="loc"><svg class="i"><use href="#i-pin"/></svg>Thanh Xuân</div></div></div>
+      <div class="pc"><div class="pimg t2"><span class="gr A">A</span><span class="spb"><svg><use href="#badge-l"/></svg></span><svg style="--c1:#1C6B5A"><use href="#ill-paddle"/></svg><span class="vfd solid"><svg class="i"><use href="#i-check"/></svg>Đã kiểm định</span></div><div class="info"><div class="nm">Vợt pickleball mặt sợi carbon 14mm<i class="mau">[MẪU]</i></div><div class="pr">1.500.000đ</div><div class="loc"><svg class="i"><use href="#i-pin"/></svg>Cầu Giấy</div></div></div>
+    </div>
+    <div class="dsec"><h2>Thanh lý vợt cũ trong 5 bước</h2></div>
+    <div class="dsteps">
+      <div class="dstep"><div class="n">1</div><div class="h3">Chụp ảnh có mã tin</div><p class="sm muted mt4">Giấy ghi mã tin và ngày đặt cạnh vợt, chứng minh bạn đang giữ món đồ thật.</p></div>
+      <div class="dstep"><div class="n">2</div><div class="h3">Trả lời checklist, nhận hạng</div><p class="sm muted mt4">Khung, mặt vợt, cán, viền. Hệ thống chấm hạng A/B/C và gợi ý khoảng giá.</p></div>
+      <div class="dstep"><div class="n">3</div><div class="h3">Giao tại sân, nhận Credit +10%</div><p class="sm muted mt4">Quét mã người mua khi giao. Chọn nhận Credit để được thêm 10%.</p></div>
+    </div>
+  </div>
+  <div class="dfoot"><div class="wrap"><div class="row"><svg style="width:32px;height:32px"><use href="#logo"/></svg><span>ReRally · Đồ cũ, chơi mới – tiền an toàn.</span></div><span>Tiền được giữ bởi đối tác thanh toán có giấy phép<i class="mau">[MẪU]</i> · Đề án môn INE3060</span></div></div>
+</div></figure>
+
+<!-- D2 Chi tiết -->
+<figure class="dfr"><figcaption><b>Hình 4.5 · D02 Chi tiết sản phẩm</b><code>D02_ChiTiet · 1440 × <span data-h></span></code></figcaption>
+<div class="dk">
+  <div class="dnav"><div class="wrap">
+    <div class="logo"><svg><use href="#logo"/></svg>ReRally</div>
+    <div class="search"><svg class="i"><use href="#i-search"/></svg>Tìm vợt, giày, phụ kiện…</div>
+    <div class="lk"><span>Pickleball</span><span>Cầu lông</span><span>Giày</span><span>Phụ kiện</span></div>
+    <div class="ic"><span class="ib"><svg class="i"><use href="#i-bell"/></svg></span><span class="ib"><svg class="i"><use href="#i-receipt"/></svg></span><span class="btn btn-p m hug"><svg class="i"><use href="#i-plus"/></svg>Đăng bán</span><div class="av s" style="margin-left:8px">HN</div></div>
+  </div></div>
+  <div class="dsub"><div class="wrap"><span>Trang chủ</span><span>›</span><span>Vợt pickleball</span><span>›</span><b>Vợt pickleball mặt carbon 16mm</b></div></div>
+  <div class="wrap" style="padding:32px 0 64px">
+    <div class="d2col">
+      <div>
+        <div class="dgal t1">
+          <div class="vphoto"><img class="ph" src="assets/vot-pk-mat.jpg" alt="" style="object-position:50% 12%"><div class="paper">RR-5D8M<br>01/12/2026<small>Mã tin + ngày chụp [MẪU]</small></div></div>
+          <span class="vfd solid" style="position:absolute;left:16px;bottom:16px"><svg class="i"><use href="#i-camera"/></svg>Ảnh xác minh · có mã tin và ngày</span>
+          <span class="ib" style="position:absolute;right:16px;top:16px;background:#fff;border-radius:50%"><svg class="i"><use href="#i-heart"/></svg></span>
+        </div>
+        <div class="dthumbs">
+          <div class="t1 on"><img class="ph" src="assets/vot-pk-mat.jpg" alt=""></div><div class="t1"><img class="ph" src="assets/vot-pk-truoc.jpg" alt=""></div><div class="t1"><img class="ph" src="assets/vot-pk-nghieng.jpg" alt=""></div><div class="t1"><img class="ph" src="assets/vot-pk-canh.jpg" alt=""></div><div class="t1"><img class="ph" src="assets/vot-pk-tem.jpg" alt=""></div><div class="t1"><img class="ph" src="assets/vot-pk-truoc.jpg" alt="" style="object-position:50% 85%"></div><div class="t1 more"><img class="ph" src="assets/vot-pk-nghieng.jpg" alt="" style="object-position:50% 90%"><b>+1</b></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px">
+          <div class="card">
+            <div class="row" style="justify-content:space-between"><span class="h3">Tình trạng: Hạng B</span><span class="lnk">Hạng là gì?</span></div>
+            <p class="sm muted mt4">Chấm từ 7 ảnh và checklist bắt buộc.</p>
+            <div class="mt8">
+              <div class="ck-row"><span class="lbl">Khung</span><svg class="i g"><use href="#i-check"/></svg><span>Nguyên vẹn, không nứt</span></div>
+              <div class="ck-row"><span class="lbl">Mặt vợt</span><svg class="i y"><use href="#i-info"/></svg><span>Mòn nhẹ vùng giữa</span></div>
+              <div class="ck-row"><span class="lbl">Cán</span><svg class="i y"><use href="#i-info"/></svg><span>Đã thay quấn cán mới</span></div>
+              <div class="ck-row"><span class="lbl">Viền</span><svg class="i y"><use href="#i-info"/></svg><span>Trầy nhẹ một điểm ở viền trên</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="row" style="justify-content:space-between"><span class="h3">Thông số vợt</span><i class="mau">[MẪU] người bán khai</i></div>
+            <div class="spec mt8"><span>Mặt vợt</span><span>Sợi carbon</span><span>Lõi</span><span>Tổ ong polymer · 16mm</span><span>Trọng lượng</span><span>Khoảng 230g</span><span>Dài cán</span><span>13,5cm</span><span>Đã sử dụng</span><span>Khoảng 6 tháng</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="sticky">
+        <div class="card" style="padding:24px">
+          <div class="row g8" style="flex-wrap:wrap"><span class="grl B">Hạng B · Dấu sử dụng nhẹ</span><span class="tag"><svg class="i"><use href="#i-pin"/></svg>Nhận tại sân · Cầu Giấy</span></div>
+          <h1 class="h1 mt12">Vợt pickleball mặt carbon 16mm<i class="mau">[MẪU]</i></h1>
+          <div class="amt mt4">1.200.000đ<i class="mau">[MẪU]</i></div>
+          <div class="divider" style="margin:16px 0"></div>
+          <div class="row" style="justify-content:space-between"><span class="h3">Giá so với tin tương tự</span><span class="vd mid">Hợp lý</span></div>
+          <div class="rb-tr"><i class="lo"></i><i class="mid"></i><i class="hi"></i><span class="tip" style="left:44.4%">Giá rao</span><span class="mk" style="left:44.4%"></span></div>
+          <div class="rb-lb"><span style="left:33.33%">1.100.000đ</span><span style="left:66.67%">1.400.000đ</span></div>
+          <div class="rb-zn"><span>Rẻ</span><span>Hợp lý</span><span>Cao</span></div>
+          <div class="cta stack" style="padding:24px 0 0;border:0;background:none"><span class="btn btn-p"><svg class="i"><use href="#i-shield"/></svg>Mua với Safe Pay</span><span class="btn btn-s m"><svg class="i"><use href="#i-store"/></svg>Thêm ReRally Check · 80.000đ<i class="mau">[MẪU]</i></span></div>
+        </div>
+        <div class="card sp-card" style="padding:24px">
+          <div class="row g8"><svg style="width:32px;height:32px;flex:none"><use href="#badge-l"/></svg><span class="h3">Thanh toán an toàn với Safe Pay</span></div>
+          <ul><li><svg class="i"><use href="#i-check"/></svg><span>Tiền do đối tác thanh toán có giấy phép giữ. ReRally không giữ tiền của bạn.</span></li><li><svg class="i"><use href="#i-check"/></svg><span>Người bán chỉ nhận tiền khi bạn xác nhận, hoặc sau 48 giờ kiểm tra.</span></li><li><svg class="i"><use href="#i-check"/></svg><span>Hàng không đúng mô tả? Mở tranh chấp, tiền được tạm khóa ngay.</span></li></ul>
+        </div>
+        <div class="card" style="padding:24px">
+          <div class="row"><div class="av">MT</div><div class="grow"><div class="body15 strong">Minh T.<i class="mau">[MẪU]</i></div><div class="xs muted">Chơi pickleball 5 năm · Cầu Giấy</div></div><span class="btn btn-s sm"><svg class="i"><use href="#i-chat"/></svg>Nhắn tin</span></div>
+          <div class="stat"><div><b>4,9★</b><span>23 đánh giá</span></div><div><b>31</b><span>giao dịch Safe Pay</span></div><div><b>~1 giờ</b><span>phản hồi</span></div></div>
+          <div class="xs muted mt8">Số liệu hồ sơ là [MẪU]</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></figure>
+
+<!-- D3 Thanh toán -->
+<figure class="dfr"><figcaption><b>Hình 4.6 · D03 Thanh toán</b><code>D03_ThanhToan · 1440 × <span data-h></span></code></figcaption>
+<div class="dk" data-calc>
+  <div class="dnav"><div class="wrap">
+    <div class="logo"><svg><use href="#logo"/></svg>ReRally</div>
+    <div class="row g8" style="margin-left:24px;font:600 15px var(--b)"><svg class="i s20" style="color:var(--lime)"><use href="#i-shield"/></svg>Thanh toán an toàn với Safe Pay</div>
+    <div class="ic"><span class="sm" style="opacity:.85">Cần hỗ trợ?</span><div class="av s" style="margin-left:8px">HN</div></div>
+  </div></div>
+  <div class="wrap" style="padding:32px 0 64px">
+    <div class="row g8 sm muted"><svg class="i s16"><use href="#i-back"/></svg>Quay lại tin đăng</div>
+    <h1 class="h1 mt8">Thanh toán</h1>
+    <div class="d2col mt24">
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <div class="card" style="padding:24px">
+          <span class="h2">1. Nhận hàng</span>
+          <div class="seg2 mt12" data-one="ship">
+            <button class="rc on" data-val="court"><span class="row g8" style="width:100%"><span class="rd" style="margin:0"></span><svg class="i s20"><use href="#i-pin"/></svg></span><span><b>Nhận tại sân</b><span class="d">Miễn phí · xem vợt tận tay rồi mới đưa mã</span></span></button>
+            <button class="rc" data-val="ship"><span class="row g8" style="width:100%"><span class="rd" style="margin:0"></span><svg class="i s20"><use href="#i-truck"/></svg></span><span><b>Giao hàng</b><span class="d">30.000đ<i class="mau">[MẪU]</i> · 1–2 ngày</span></span></button>
+          </div>
+          <div data-when="court" class="mt16">
+            <div class="row"><svg class="i s20"><use href="#i-pin"/></svg><div class="grow"><div class="body15 strong">Sân pickleball Cầu Giấy<i class="mau">[MẪU]</i></div><div class="xs muted">Người bán đề xuất · cách bạn 1,2km</div></div><span class="lnk">Đổi sân</span></div>
+            <div class="chips mt12" data-one><button class="chip on">Hôm nay 18:00</button><button class="chip">Mai 07:00</button><button class="chip">Mai 18:30</button><button class="chip">Chọn giờ khác</button></div>
+          </div>
+          <div data-when="ship" class="mt16" hidden>
+            <div class="row"><svg class="i s20"><use href="#i-truck"/></svg><div class="grow"><div class="body15 strong">Hà N. · 09•• ••• 123<i class="mau">[MẪU]</i></div><div class="xs muted">Số 12 ngõ 34 Trần Thái Tông, Cầu Giấy<i class="mau">[MẪU]</i></div></div><span class="lnk">Đổi</span></div>
+          </div>
+        </div>
+        <div class="card" style="padding:24px">
+          <div class="row">
+            <div style="width:48px;height:48px;border-radius:12px;background:var(--info);display:grid;place-items:center;flex:none"><svg class="i"><use href="#i-store"/></svg></div>
+            <div class="grow"><div class="h3">2. Thêm ReRally Check</div><div class="sm muted">CLB đối tác kiểm tra khung, mặt vợt, cán, viền trước khi bạn nhận · 80.000đ<i class="mau">[MẪU]</i></div></div>
+            <button class="tg" data-k="check" aria-label="Bật ReRally Check"></button>
+          </div>
+        </div>
+        <div class="card" style="padding:24px">
+          <div class="row" style="justify-content:space-between"><span class="h2">3. Phương thức thanh toán</span><span class="xs muted">Qua đối tác thanh toán có giấy phép<i class="mau">[MẪU]</i></span></div>
+          <div class="dpay mt12" data-one>
+            <button class="rc on"><span class="rd"></span><span class="ico"><svg class="i"><use href="#i-qr"/></svg></span><span class="grow"><b>Chuyển khoản qua mã QR</b><span class="d">Mã do đối tác tạo · 0đ</span></span></button>
+            <button class="rc"><span class="rd"></span><span class="ico"><svg class="i"><use href="#i-wallet"/></svg></span><span class="grow"><b>Ví điện tử</b><span class="d">Liên kết qua đối tác · 0đ</span></span></button>
+            <button class="rc"><span class="rd"></span><span class="ico"><svg class="i"><use href="#i-card"/></svg></span><span class="grow"><b>Thẻ ATM / thẻ quốc tế</b><span class="d">0đ</span></span></button>
+            <button class="rc"><span class="rd"></span><span class="ico"><svg class="i"><use href="#i-cal"/></svg></span><span class="grow"><b>Mua trước, trả sau</b><span class="d">Kỳ hạn và phí theo đối tác trả sau<i class="mau">[MẪU]</i></span></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="sticky">
+        <div class="card" style="padding:24px">
+          <span class="h2">Đơn hàng</span>
+          <div class="row mt12">
+            <div class="pimg t1" style="width:72px;height:72px;border-radius:12px;flex:none"><img class="ph" src="assets/vot-pk-truoc.jpg" alt="" style="object-position:50% 35%"></div>
+            <div class="grow"><div class="sm">Vợt pickleball mặt carbon 16mm<i class="mau">[MẪU]</i></div><div class="row g8 mt4"><span class="gr s B">B</span><span class="xs muted">Người bán Minh T.</span></div></div>
+          </div>
+          <div class="divider" style="margin:16px 0"></div>
+          <div class="kv"><span>Giá vợt</span><b>1.200.000đ</b></div>
+          <div class="kv"><span>Phí Safe Pay<i class="mau">[MẪU]</i></span><b>10.000đ</b></div>
+          <div class="kv" data-row="check" hidden><span>ReRally Check<i class="mau">[MẪU]</i></span><b>80.000đ</b></div>
+          <div class="kv" data-row="court"><span>Nhận tại sân</span><span class="free">Miễn phí</span></div>
+          <div class="kv" data-row="ship" hidden><span>Phí giao hàng<i class="mau">[MẪU]</i></span><b>30.000đ</b></div>
+          <div class="kv tot"><span>Tổng thanh toán</span><span data-t="total">1.210.000đ</span></div>
+          <div class="xs muted mt8">Người bán trả phí giao dịch 5%<i class="mau">[MẪU]</i>. Bạn không trả thêm khoản nào ngoài các dòng trên.</div>
+          <span class="btn btn-p mt16" style="width:100%"><svg class="i"><use href="#i-shield"/></svg>Thanh toán <span data-t="total">1.210.000đ</span></span>
+          <div class="notice hold" style="margin:16px 0 0"><svg class="i"><use href="#i-shield"/></svg><span>Tiền được <b>đối tác thanh toán có giấy phép giữ</b>. Người bán chỉ nhận khi bạn xác nhận, hoặc sau 48 giờ kiểm tra.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></figure>
+
+</div><!-- /canvas -->
+
+<!-- ================================================================
+     HƯỚNG DẪN GẮN PROTOTYPE TRONG FIGMA
+     ================================================================ -->
+<style>
+.doc{background:#fff;padding:48px 0 96px}
+.doc .in{max-width:1200px;margin:0 auto;padding:0 32px}
+.doc h2{font:700 24px/32px var(--h);margin:0 0 8px}
+.doc h3{font:700 18px/26px var(--h);margin:32px 0 12px}
+.doc p,.doc li{font-size:15px;line-height:22px;color:#33475C}
+.doc table{width:100%;border-collapse:collapse;font-size:13px;line-height:20px}
+.doc th{background:var(--navy);color:#fff;text-align:left;padding:8px 12px;font-weight:600;position:sticky;top:64px}
+.doc td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.doc tr.grp td{background:var(--bg);font:700 14px var(--h);color:var(--navy)}
+.doc code{font:500 12px ui-monospace,Consolas,monospace;background:var(--bg);padding:2px 6px;border-radius:4px;white-space:nowrap}
+.kind{display:inline-block;font:600 12px/16px var(--b);padding:2px 8px;border-radius:6px;white-space:nowrap}
+.kind.nav{background:var(--info)}.kind.sa{background:var(--lime)}.kind.ov{background:var(--navy);color:#fff}.kind.bk{background:var(--bg);box-shadow:inset 0 0 0 1px var(--strong)}
+.starts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.starts>div{border-radius:16px;padding:16px;background:var(--bg)}
+.starts b{font:700 16px/24px var(--h);display:block}
+.legend2{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.legend2>div{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;line-height:20px}
+</style>
+<section class="doc" id="figma"><div class="in">
+  <h2>Hướng dẫn gắn prototype trong Figma</h2>
+  <p>Tên frame trong Figma trùng mã ở mỗi khung (ví dụ <code>A05_ThanhToan</code>). Frame có hậu tố <code>-S</code> chỉ để chụp hình báo cáo: trong Figma, gộp vào frame gốc, kéo cao frame theo nội dung và đặt <b>Overflow = Vertical scrolling</b>, giữ header và thanh CTA bằng <b>Fix position when scrolling</b>. Frame hậu tố <code>-OV</code> trong Figma chỉ chứa phần modal hoặc sheet (không kèm màn nền).</p>
+  <div class="legend2">
+    <div><span class="kind nav">Navigate</span><br>Sang màn mới. Mặc định <b>Push ←</b>, 300ms, Ease out. Màn kết quả (đã thanh toán, đã gửi) dùng <b>Dissolve</b> 200ms. Chuyển tab dùng <b>Instant</b>.</div>
+    <div><span class="kind sa">Smart Animate</span><br>Hai frame có cùng tên layer, chỉ đổi trạng thái: toggle, tổng tiền, thanh tiến trình, chip tiền. 300ms, Ease in and out.</div>
+    <div><span class="kind ov">Overlay</span><br>Open overlay. Modal: <b>Center</b>, sheet: <b>Bottom center</b> + Move in ↑. Bật <b>Close when clicking outside</b>, nền <code>#0F2A44</code> 45%.</div>
+    <div><span class="kind bk">Back</span><br>Mọi nút ← và × dùng action <b>Back</b> (hoặc Close overlay với overlay), không nối cứng về một frame.</div>
+  </div>
+
+  <h3>3 flow starting point</h3>
+  <div class="starts">
+    <div><b>A · Mua vợt đầu tiên</b><p>Bắt đầu tại <code>A01_TrangChu</code>. Đường chính: A01 → A03 → A04 → A05 → A06 → A07 → A08 → A08-P → A09 → A09-OV → A10.</p></div>
+    <div><b>B · Thanh lý vợt cũ</b><p>Bắt đầu tại <code>B01_ChonLoai</code>. Đường chính: B01 → B02 → B03 → B04 → B05 → B06 → B07 → B08 → B09 → B10 → B11 → B12.</p></div>
+    <div><b>C · Hàng không đúng mô tả</b><p>Bắt đầu tại <code>C01_Don48h</code>. Đường chính: C01 → C02 → C03 → C04 → C05 → S01.</p></div>
+  </div>
+  <p class="mt12" style="font-size:13px">Cài đặt Prototype: Device <b>iPhone 13 / 14 (390×844)</b>, Background <code>#0F2A44</code>. Thêm flow phụ “Tab bar” bắt đầu tại <code>S01_DonHang</code> nếu cần demo điều hướng.</p>
+
+  <h3>Bảng nối từng màn</h3>
+  <table id="wire"><thead><tr><th style="width:150px">Màn (frame)</th><th>Phần tử bấm được</th><th style="width:170px">Màn đích</th><th style="width:150px">Kiểu chuyển</th><th>Ghi chú</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<script>
+/* ---------- status bar + home indicator cho mọi khung ---------- */
+const SB = `<div class="sbar"><span>9:41</span><span class="ic">
+<svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+<svg viewBox="0 0 16 12"><path d="M8 2.2c2.5 0 4.7 1 6.3 2.6l1.2-1.2A10.6 10.6 0 0 0 8 .5 10.6 10.6 0 0 0 .5 3.6l1.2 1.2A8.9 8.9 0 0 1 8 2.2zm0 3.4c1.5 0 2.9.6 3.9 1.6l1.2-1.2A7.2 7.2 0 0 0 8 3.9 7.2 7.2 0 0 0 2.9 6l1.2 1.2c1-1 2.4-1.6 3.9-1.6zM8 9a1.6 1.6 0 1 0 0 3.2A1.6 1.6 0 0 0 8 9z"/></svg>
+<svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.6"/><rect x="24" y="4" width="2" height="4" rx="1" opacity=".4"/></svg></span></div>`;
+document.querySelectorAll('.ph').forEach(p => p.insertAdjacentHTML('afterbegin', SB + '<div class="homebar"></div>'));
+
+/* ---------- Navigation/TabBar ---------- */
+const TABS = [['home','i-home','Trang chủ'],['search','i-search','Tìm kiếm'],['sell','i-plus','Đăng bán'],['orders','i-receipt','Đơn hàng'],['me','i-user','Tài khoản']];
+document.querySelectorAll('nav.tabs').forEach(n => {
+  n.innerHTML = TABS.map(([k, ic, l]) => k === 'sell'
+    ? `<span class="sell${n.dataset.active === k ? ' on' : ''}"><span class="plus"><svg class="i"><use href="#${ic}"/></svg></span>${l}</span>`
+    : `<span class="${n.dataset.active === k ? 'on' : ''}"><svg class="i"><use href="#${ic}"/></svg>${l}${k === 'orders' ? '<b class="nb">1</b>' : ''}</span>`).join('');
+});
+
+/* ---------- Order/Progress (6 variant theo design system) ---------- */
+const STEPS = ['Đã thanh toán', 'Người bán đã gửi', 'Đã nhận hàng', 'Kiểm tra 48h', 'Giải ngân'];
+document.querySelectorAll('.prog').forEach(p => {
+  const at = +p.dataset.at, lock = p.classList.contains('lock');
+  p.innerHTML = STEPS.map((l, i) => {
+    const cls = i < at ? 'done' : i === at ? 'cur' : 'todo';
+    const dot = i < at ? '<svg class="i"><use href="#i-check"/></svg>' : (lock && i === at ? '!' : i + 1);
+    const lbl = lock && i === at ? 'Tạm khóa' : l;
+    return `<div class="ps ${cls}"><span class="pd">${dot}</span><span class="pl">${lbl}</span></div>`;
+  }).join('');
+});
+
+/* ---------- Mã QR minh họa (không mã hóa dữ liệu thật) ---------- */
+function qrSVG(seed) {
+  const N = 25; let x = seed * 9301 + 49297;
+  const rnd = () => (x = (x * 9301 + 49297) % 233280) / 233280;
+  const fin = (r, c) => [[0,0],[0,N-7],[N-7,0]].some(([a,b]) => r >= a - 1 && r <= a + 7 && c >= b - 1 && c <= b + 7);
+  let out = '';
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!fin(r, c) && rnd() > .52) out += `<rect x="${c+1}" y="${r+1}" width="1" height="1"/>`;
+  [[0,0],[0,N-7],[N-7,0]].forEach(([a,b]) => { out += `<rect x="${b+1}" y="${a+1}" width="7" height="7"/><rect x="${b+2}" y="${a+2}" width="5" height="5" fill="#fff"/><rect x="${b+3}" y="${a+3}" width="3" height="3"/>`; });
+  return `<svg viewBox="0 0 ${N+2} ${N+2}" shape-rendering="crispEdges"><rect width="${N+2}" height="${N+2}" fill="#fff"/><g fill="#0F2A44">${out}</g></svg>`;
+}
+document.querySelectorAll('.qr').forEach(q => q.innerHTML = qrSVG(+q.dataset.seed || 7));
+
+/* ---------- Thanh toán: tổng tiền theo toggle ReRally Check + hình thức nhận [MẪU] ---------- */
+const PRICE = { item: 1200000, safe: 10000, check: 80000, ship: 30000 };
+const fmt = n => n.toLocaleString('vi-VN') + 'đ';
+function calc(scope) {
+  const check = scope.querySelector('.tg[data-k="check"]')?.classList.contains('on');
+  const ship = scope.querySelector('[data-one="ship"] .on')?.dataset.val === 'ship';
+  const total = PRICE.item + PRICE.safe + (check ? PRICE.check : 0) + (ship ? PRICE.ship : 0);
+  scope.querySelectorAll('[data-t="total"]').forEach(e => e.textContent = fmt(total));
+  scope.querySelectorAll('[data-row="check"]').forEach(e => e.hidden = !check);
+  scope.querySelectorAll('[data-row="ship"],[data-when="ship"]').forEach(e => e.hidden = !ship);
+  scope.querySelectorAll('[data-row="court"],[data-when="court"]').forEach(e => e.hidden = ship);
+}
+document.querySelectorAll('[data-calc]').forEach(calc);
+
+/* ---------- Tương tác nhẹ trong khung: toggle, chọn một, chọn nhiều ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('button'); if (!el) return;
+  const par = el.parentElement;
+  if (par?.hasAttribute('data-one')) [...par.children].forEach(c => c.classList.toggle('on', c === el));
+  else if (par?.hasAttribute('data-multi')) el.classList.toggle('on');
+  if (el.classList.contains('tg')) el.classList.toggle('on');
+  const sc = el.closest('[data-calc]'); if (sc) calc(sc);
+});
+
+/* ---------- Thu phóng canvas ---------- */
+const cv = document.getElementById('canvas');
+const qz = new URLSearchParams(location.search).get('z');
+if (qz) { cv.style.setProperty('--z', qz); document.querySelectorAll('.zm button').forEach(x => x.classList.toggle('on', x.dataset.z === qz)); }
+document.querySelectorAll('.zm button').forEach(b => b.addEventListener('click', () => {
+  cv.style.setProperty('--z', b.dataset.z);
+  document.querySelectorAll('.zm button').forEach(x => x.classList.toggle('on', x === b));
+}));
+
+/* ---------- Ghi chiều cao thật của khung desktop ---------- */
+window.addEventListener('load', () => document.querySelectorAll('.dfr').forEach(f => {
+  f.querySelector('[data-h]').textContent = f.querySelector('.dk').offsetHeight;
+}));
+
+/* ---------- Bảng nối prototype ---------- */
+const N = 'nav', SA = 'sa', OV = 'ov', BK = 'bk';
+const KIND = { nav: 'Navigate', sa: 'Smart Animate', ov: 'Overlay', bk: 'Back' };
+const W = [
+  ['Kịch bản A · Mua vợt đầu tiên'],
+  ['A01', 'Ô tìm kiếm · danh mục “Vợt pickleball”', 'A02', N, 'Push ←'],
+  ['A01', 'Banner lime Safe Pay (“Tìm hiểu”)', 'A01-OV', OV, 'Center'],
+  ['A01', 'Card sản phẩm đầu tiên', 'A03', N, 'Push ←'],
+  ['A01', 'Tab Đăng bán · Đơn hàng · Tài khoản', 'B01 · S01 · S02', N, 'Instant (chung cho mọi tab bar)'],
+  ['A01-OV', 'Nút “Đã hiểu” · nền tối', 'Close overlay', OV, '—'],
+  ['A02', 'Chip “Bộ lọc · 4”', 'A02-OV', OV, 'Bottom center, Move in ↑'],
+  ['A02', 'Card kết quả đầu tiên', 'A03', N, 'Push ←'],
+  ['A02-OV', '“Xem 24 kết quả” · ×', 'Close overlay', OV, 'Chip trong sheet là interactive component (Selected on/off)'],
+  ['A03', 'Cuộn dọc', '(A03-S là vị trí cuộn)', N, 'Overflow: Vertical scrolling, header ảnh cuộn theo, thanh CTA Fixed'],
+  ['A03', '“Hạng là gì?”', 'A03-OV', OV, 'Center'],
+  ['A03', 'Nút “Nhắn tin” ở hồ sơ người bán · icon chat ở header', 'A04', N, 'Push ←'],
+  ['A03', 'Mua với Safe Pay', 'A05', N, 'Push ←'],
+  ['A03', 'Thêm ReRally Check', 'A05-S', N, 'Push ←, mở sẵn trạng thái Check=On'],
+  ['A04', 'Nút “Mua với Safe Pay” trong banner Inline · nút “Mua” ở thanh sản phẩm', 'A05', N, 'Push ←'],
+  ['A04', '“Tìm hiểu” ở banner Pinned', 'A01-OV', OV, 'Center (dùng lại overlay Safe Pay)'],
+  ['A05', 'Toggle ReRally Check', 'A05-S', SA, 'Đổi Toggle Off→On, hiện dòng phí, tổng 1.210.000đ → 1.290.000đ'],
+  ['A05', 'Radio “Giao hàng”', 'A05 (variant Ship)', SA, 'Card sân đổi thành card địa chỉ, thêm dòng phí giao'],
+  ['A05', 'Thanh toán 1.210.000đ', 'A06', N, 'Dissolve 200ms (màn kết quả)'],
+  ['A05-S', 'Toggle ReRally Check', 'A05', SA, 'Ngược lại: ẩn dòng phí Check'],
+  ['A05-S', 'Thanh toán 1.290.000đ', 'A06', N, 'Dissolve 200ms'],
+  ['A06', 'Theo dõi đơn', 'A07', SA, 'Giữ tên layer Order/Progress để vạch tiến trình chạy 1 → 2'],
+  ['A06', 'Nút chat', 'A04', N, 'Push ←'],
+  ['A07', 'Hiện mã nhận hàng', 'A08', N, 'Move in ↑ (màn toàn mã)'],
+  ['A08', 'Chạm mã QR (demo: chuyển góc nhìn)', 'A08-P', N, 'Dissolve. Thuyết trình: “bây giờ là điện thoại người bán”'],
+  ['A08', '“Vợt không như mô tả? Từ chối nhận”', 'C02', N, 'Push ←'],
+  ['A08-P', 'Chạm khung quét (giả lập quét thành công)', 'A09', N, 'After delay 1500ms hoặc On tap · Dissolve'],
+  ['A09', 'Hàng đúng mô tả – Giải ngân', 'A09-OV', OV, 'Center'],
+  ['A09', 'Card “Hàng không đúng mô tả?”', 'C02', N, 'Push ← (nhánh sang kịch bản C)'],
+  ['A09-OV', 'Kiểm tra lại', 'Close overlay', OV, '—'],
+  ['A09-OV', 'Xác nhận', 'A10', SA, 'Chip Held → Released, Progress 3 → 5 chuyển xanh'],
+  ['A10', 'Sao · chip nhận xét', '—', SA, 'Interactive component: Star (Off/On), Chip (Selected)'],
+  ['A10', 'Gửi đánh giá', 'A01', N, 'Dissolve, kết thúc flow A'],
+  ['Kịch bản B · Thanh lý vợt cũ'],
+  ['B01', 'Card “Vợt cầu lông”', 'B02', N, 'Push ←'],
+  ['B02', 'Ô ảnh trống (Viền khung)', 'B02 (đủ ảnh)', SA, 'Slot Empty → Filled; nút đổi Disabled → Default “Tiếp tục”'],
+  ['B02', 'Tiếp tục (khi đủ 7 ảnh)', 'B03', N, 'Push ←. Ở trạng thái Disabled không gắn link'],
+  ['B03', 'Từng lựa chọn checklist', '—', SA, 'Interactive component Option (Selected)'],
+  ['B03', 'Chấm hạng', 'B04', N, 'Push ←'],
+  ['B04', 'Xem gợi ý giá', 'B05', N, 'Push ←'],
+  ['B05', 'Chip Bán nhanh / Giá gợi ý / Giá cao', 'B05 (variant)', SA, 'Pricing/RangeBar Position=Low/Fair/High, marker trượt, chip kết luận đổi'],
+  ['B05', 'Đăng tin', 'B06', N, 'Dissolve'],
+  ['B06', 'Xem tin', 'A03 (bản người bán)', N, 'Push ← · demo: After delay 2000ms → B07'],
+  ['B07', 'Thông báo đẩy', 'B08', N, 'Move in ↑'],
+  ['B08', 'Quét mã người mua', 'B09', N, 'Move in ↑'],
+  ['B09', 'Chạm khung quét (giả lập)', 'B10', N, 'After delay 1500ms · Dissolve'],
+  ['B10', 'Về đơn bán (demo: người mua xác nhận)', 'B11', SA, 'Chip Held → Released'],
+  ['B11', 'Radio Rút về ngân hàng / Credit +10%', 'B11 (variant)', SA, 'Nút CTA đổi số tiền 807.500đ ↔ 888.250đ'],
+  ['B11', 'Nhận 888.250đ Credit', 'B12', N, 'Dissolve'],
+  ['B12', 'Đăng bán tiếp · Mua vợt mới', 'B01 · A01', N, 'Dissolve, kết thúc flow B'],
+  ['Kịch bản C · Hàng không đúng mô tả'],
+  ['C01', 'Card viền đỏ · nút “Mở tranh chấp”', 'C02', N, 'Push ←'],
+  ['C02', 'Lý do (radio) · ô upload', '—', SA, 'Interactive component'],
+  ['C02', 'Gửi tranh chấp', 'C03', N, 'Dissolve (màn kết quả, chip chuyển đỏ)'],
+  ['C03', 'Xem tiến trình xử lý', 'C04', N, 'Push ←'],
+  ['C04', 'Nút hỗ trợ (?)', 'A04 (chat hỗ trợ)', N, 'Push ←'],
+  ['C04', 'Đã trả hàng · Xem hoàn tiền', 'C05', N, 'Dissolve'],
+  ['C05', 'Về đơn hàng · Tiếp tục mua', 'S01 · A01', N, 'Dissolve, kết thúc flow C'],
+  ['Màn dùng chung'],
+  ['S01', 'Segment Đang mua / Đang bán', 'S01 (variant)', SA, 'Nền segment trượt'],
+  ['S01', 'Đơn vợt pickleball · đơn giày', 'A07 · C01', N, 'Push ←'],
+  ['S02', 'Safe Pay hoạt động thế nào? · Cách chấm hạng', 'A01-OV · A03-OV', OV, 'Center'],
+  ['Mọi màn', 'Nút ← · ×', 'Previous', BK, 'Action Back; với overlay dùng Close overlay'],
+];
+document.querySelector('#wire tbody').innerHTML = W.map(r => r.length === 1
+  ? `<tr class="grp"><td colspan="5">${r[0]}</td></tr>`
+  : `<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td><code>${r[2]}</code></td><td><span class="kind ${r[3]}">${KIND[r[3]]}</span></td><td>${r[4]}</td></tr>`).join('');
+</script>
+</body>
+</html>
